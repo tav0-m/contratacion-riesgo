@@ -15,7 +15,7 @@ primero y **explica por qué**, a partir de datos abiertos.
 | 0. Definición del problema | ✅ |
 | 1. Ingesta (API Socrata → Parquet) | ✅ 2.844.809 contratos 2023–2025 |
 | 2. Limpieza, calidad de datos y EDA | ✅ |
-| 3. Señales de riesgo (features) y baseline de reglas | ⏳ |
+| 3. Señales de riesgo (features) y baseline de reglas | ✅ |
 | 4. Modelos (anomalías + supervisado sobre proxy) y evaluación | ⏳ |
 | 5. Explicabilidad, API, despliegue y monitoreo | ⏳ |
 
@@ -103,6 +103,64 @@ para el modelado: usar log(valor) y comparar cada contrato contra contratos simi
 (16% del valor). En el 6% de las entidades con 20 o más proveedores, un solo proveedor recibe más
 de la mitad del valor contratado: es una señal de concentración candidata para la etapa 3.
 
+## Etapa 3: señales de riesgo y baseline de reglas
+
+### Features "point-in-time" (sin fuga de información)
+
+Cada feature usa solo lo que existía al momento de la firma, y hay tests que lo verifican:
+- **Historia de entidad, proveedor y par entidad–proveedor:** acumulados de contratos firmados
+  *estrictamente antes* (el mismo día no cuenta).
+- **Estadísticas de pares** (mediana y p90 del valor por categoría UNSPSC × modalidad): se
+  ajustan solo con 2023–2024 y se aplican a 2025.
+- **2023 es periodo de calentamiento:** "proveedor nuevo" no se calcula hasta tener un año de
+  historia.
+- **Nada posterior a la firma:** no se usan estado, pagos ni días adicionados.
+
+### Reglas (baseline explicable)
+
+Son 8 señales de alerta binarias ([`rules.py`](src/riesgo_contratos/rules.py)): contratación
+sin competencia con valor atípico, valor ≥ 5 veces el de sus pares, proveedor nuevo con valor
+alto, proveedor dominante en la entidad, firma en los 30 días previos a una restricción
+electoral, inicio antes de la firma, valor no confiable y contratación directa en la segunda
+quincena de diciembre. La puntuación es el número de alertas activas, y cada contrato trae sus
+razones.
+
+### Evaluación en 2025 (1.050.857 contratos, datos no vistos)
+
+Etiquetas débiles: **sanción registrada** (69 contratos) y **prórroga mayor al 50% de la duración
+pactada** (3,4%). El *lift estratificado* compara con lo esperado según el tipo de contrato y la
+modalidad, para no premiar simplemente la complejidad del contrato.
+
+| Ranking | K | Sanciones (esperado al azar) | Prórroga: precisión | Lift | Lift estratificado |
+|---|---|---|---|---|---|
+| Aleatorio | 1.000 | 0 (0,1) | 3,4% | 1,00 | 0,99 |
+| Más caros primero | 1.000 | 0 (0,1) | 9,6% | 2,82 | 0,77 |
+| **Reglas** | 1.000 | 0 (0,1) | **11,9%** | **3,50** | **1,36** |
+| Aleatorio | 10.000 | 1 (0,7) | 3,3% | 0,98 | 0,99 |
+| Más caros primero | 10.000 | **7** (0,7) | 13,2% | 3,88 | 1,22 |
+| **Reglas** | 10.000 | 1 (0,7) | 12,3% | 3,62 | **1,77** |
+
+Tabla completa: [`reports/evaluacion/baseline_reglas.md`](reports/evaluacion/baseline_reglas.md).
+
+**Lectura honesta:**
+- Las reglas superan al azar y al baseline ingenuo en prórrogas *una vez descontada la
+  complejidad* (lift estratificado 1,36–1,82, frente a 0,26–1,22 de "más caros primero").
+- En **sanciones pierden**: "más caros primero" encuentra 7 de 69 en el top 10.000 y las reglas
+  solo 1. Las sanciones (cláusulas penales, multas) se concentran en contratos grandes.
+- **Sesgo a vigilar:** el EDA se hizo con los tres años, incluido 2025, y la regla electoral se
+  inspiró en patrones que también se ven en 2025. La evaluación del modelo de la Etapa 4 usará
+  un periodo no visto para confirmarlo.
+
+**Análisis de errores del top 50** ([muestra seudonimizada](reports/evaluacion/top50_reglas_2025.csv)):
+- "Proveedor nuevo" se activa con consorcios y uniones temporales, que por diseño se crean para
+  cada contrato.
+- Muchos contratos del top son convenios con otras entidades públicas, que tienen otro perfil de
+  riesgo.
+- Aparecen contratos duplicados (misma entidad, proveedor, valor y día), una posible señal de
+  contratos partidos para esquivar topes o de registros duplicados.
+
+Estos puntos alimentan la Etapa 4.
+
 ## Arquitectura del pipeline
 
 ```
@@ -135,6 +193,8 @@ python -m riesgo_contratos.ingest_sanciones
 python -m riesgo_contratos.clean
 python -m riesgo_contratos.quality
 python -m riesgo_contratos.eda
+python -m riesgo_contratos.features
+python -m riesgo_contratos.evaluation   # requiere RC_PSEUDO_SALT en .env para publicar el top-50
 
 pytest
 ruff check src tests
@@ -151,6 +211,10 @@ src/riesgo_contratos/
   clean.py             capa staging: tipado, normalización, deduplicación, flags
   quality.py           tests de calidad de datos
   eda.py               métricas y gráficos del análisis exploratorio
+  features.py          señales de riesgo point-in-time
+  rules.py             baseline de reglas explicables
+  evaluation.py        evaluación temporal contra etiquetas débiles y baselines ingenuos
+  privacy.py           seudonimización HMAC de personas naturales en salidas publicables
 tests/                 tests unitarios (sin red)
 reports/               salidas versionadas (calidad, EDA)
 ```

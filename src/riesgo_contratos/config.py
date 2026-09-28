@@ -1,5 +1,6 @@
 """Configuración centralizada, leída de variables de entorno (prefijo RC_) o de .env."""
 
+from datetime import date
 from pathlib import Path
 
 from pydantic import Field
@@ -22,6 +23,14 @@ class Settings(BaseSettings):
 
     data_dir: Path = Path("data")
 
+    # Partición temporal. Antes de warmup_end las features históricas no tienen suficiente
+    # historia; las estadísticas de pares se ajustan solo hasta train_end; se evalúa después.
+    warmup_end: date = date(2023, 12, 31)
+    train_end: date = date(2024, 12, 31)
+
+    # Sal secreta para seudonimizar proveedores en salidas publicables (nunca se versiona).
+    pseudo_salt: str | None = None
+
     @property
     def raw_dir(self) -> Path:
         return self.data_dir / "raw" / "secop_contratos"
@@ -29,6 +38,10 @@ class Settings(BaseSettings):
     @property
     def staging_path(self) -> Path:
         return self.data_dir / "staging" / "contratos.parquet"
+
+    @property
+    def features_path(self) -> Path:
+        return self.data_dir / "features" / "contratos_features.parquet"
 
     @property
     def sanciones_raw_path(self) -> Path:

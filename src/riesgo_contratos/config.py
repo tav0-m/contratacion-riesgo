@@ -12,6 +12,8 @@ class Settings(BaseSettings):
     socrata_base_url: str = "https://www.datos.gov.co/resource"
     # SECOP II - Contratos Electrónicos
     dataset_id: str = "jbjy-vk9h"
+    # SECOP II - Multas y Sanciones (validación externa débil, no etiqueta principal)
+    sanciones_dataset_id: str = "it5q-hg94"
     app_token: str | None = None
 
     page_size: int = Field(default=50_000, gt=0, le=50_000)
@@ -25,5 +27,20 @@ class Settings(BaseSettings):
         return self.data_dir / "raw" / "secop_contratos"
 
     @property
+    def staging_path(self) -> Path:
+        return self.data_dir / "staging" / "contratos.parquet"
+
+    @property
+    def sanciones_raw_path(self) -> Path:
+        return self.data_dir / "raw" / "secop_sanciones.parquet"
+
+    @property
+    def reports_dir(self) -> Path:
+        return Path("reports")
+
+    @property
     def endpoint(self) -> str:
-        return f"{self.socrata_base_url}/{self.dataset_id}.json"
+        return self.endpoint_for(self.dataset_id)
+
+    def endpoint_for(self, dataset_id: str) -> str:
+        return f"{self.socrata_base_url}/{dataset_id}.json"

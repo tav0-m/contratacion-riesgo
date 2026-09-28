@@ -11,6 +11,8 @@ dependencies = [
     "polars>=1.0",
     "requests>=2.31",
     "pydantic-settings>=2.2",
+    "tzdata; sys_platform == 'win32'",
+    "matplotlib>=3.8",
 ]
 
 [project.optional-dependencies]

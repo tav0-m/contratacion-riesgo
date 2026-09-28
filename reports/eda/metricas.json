@@ -1,0 +1,342 @@
+{
+  "contratos": 2844586,
+  "periodo": "2023-01-01 a 2025-12-31",
+  "valor": {
+    "suma_ingenua_billones_cop": 8728.31686937445,
+    "pct_valor_top1": 0.7394140355564957,
+    "pct_valor_top10": 0.9507813974915771,
+    "contratos_valor_no_confiable": 2467,
+    "minima_cuantia_sobre_tope": 2463,
+    "suma_fiable_billones_cop": 439.08004961905345,
+    "percentiles_millones_cop": {
+      "p25": 9.68,
+      "p50": 19.22629767,
+      "p75": 39.5,
+      "p99": 1861.066533
+    }
+  },
+  "persona_natural": {
+    "pct_contratos": 0.8536033011482163,
+    "pct_valor_fiable": 0.15821544459275008
+  },
+  "concentracion_entidades_20+_proveedores": {
+    "entidades": 2389,
+    "mediana_cuota_proveedor_top": 0.15438631771208725,
+    "pct_entidades_top_mayor_50": 0.05985768103809125
+  },
+  "proxy_adiciones_por_anio": {
+    "2023": 0.1285105787376684,
+    "2024": 0.1212481723416117,
+    "2025": 0.20146508992184475
+  },
+  "modalidad": [
+    {
+      "modalidad_grupo": "directa",
+      "n": 2188832,
+      "pct_con_adiciones": 0.13893117425183843,
+      "pct_modificado": 0.16676108536424905,
+      "valor": 146491196825712.0,
+      "mediana": 18300000.0,
+      "pct_contratos": 0.7694729566973894,
+      "pct_valor": 0.33363209499681895
+    },
+    {
+      "modalidad_grupo": "regimen_especial",
+      "n": 407267,
+      "pct_con_adiciones": 0.21661710867809078,
+      "pct_modificado": 0.310889416525277,
+      "valor": 64134337166041.0,
+      "mediana": 15583333.0,
+      "pct_contratos": 0.1431726796096163,
+      "pct_valor": 0.14606524988253067
+    },
+    {
+      "modalidad_grupo": "minima_cuantia",
+      "n": 133486,
+      "pct_con_adiciones": 0.10426561586982905,
+      "pct_modificado": 0.18128492875657373,
+      "valor": 4357276517136.652,
+      "mediana": 25958130.845,
+      "pct_contratos": 0.046926336556532305,
+      "pct_valor": 0.00992364950518028
+    },
+    {
+      "modalidad_grupo": "seleccion_abreviada",
+      "n": 47398,
+      "pct_con_adiciones": 0.2319085193468079,
+      "pct_modificado": 0.3364698932444407,
+      "valor": 53611479705625.59,
+      "mediana": 254514700.5,
+      "pct_contratos": 0.016662530153772816,
+      "pct_valor": 0.12209955736348987
+    },
+    {
+      "modalidad_grupo": "directa_con_ofertas",
+      "n": 28040,
+      "pct_con_adiciones": 0.19522111269614836,
+      "pct_modificado": 0.2920827389443652,
+      "valor": 57327466335326.27,
+      "mediana": 159054766.0,
+      "pct_contratos": 0.00985732194421262,
+      "pct_valor": 0.13056267617957973
+    },
+    {
+      "modalidad_grupo": "regimen_especial_con_ofertas",
+      "n": 21941,
+      "pct_con_adiciones": 0.20978989107150997,
+      "pct_modificado": 0.3091016817829634,
+      "valor": 27771000104618.69,
+      "mediana": 232369970.35,
+      "pct_contratos": 0.007713248957844833,
+      "pct_valor": 0.06324814832446352
+    },
+    {
+      "modalidad_grupo": "licitacion",
+      "n": 10537,
+      "pct_con_adiciones": 0.4421562114453829,
+      "pct_modificado": 0.5468349625130493,
+      "valor": 77189323654066.55,
+      "mediana": 2062931723.0,
+      "pct_contratos": 0.003704229719192881,
+      "pct_valor": 0.17579783850583997
+    },
+    {
+      "modalidad_grupo": "concurso_meritos",
+      "n": 6825,
+      "pct_con_adiciones": 0.4858608058608059,
+      "pct_modificado": 0.4807326007326007,
+      "valor": 7970900515736.62,
+      "mediana": 349999895.0,
+      "pct_contratos": 0.002399294660101681,
+      "pct_valor": 0.018153638550993577
+    },
+    {
+      "modalidad_grupo": "enajenacion",
+      "n": 260,
+      "pct_con_adiciones": 0.15384615384615385,
+      "pct_modificado": 0.3153846153846154,
+      "valor": 227068794790.09,
+      "mediana": 56738440.0,
+      "pct_contratos": 9.14017013372069e-05,
+      "pct_valor": 0.0005171466911035818
+    }
+  ],
+  "por_mes": [
+    {
+      "anio_firma": 2023,
+      "mes_firma": 1,
+      "n": 126336,
+      "pct_directa": 0.7999303444782169
+    },
+    {
+      "anio_firma": 2023,
+      "mes_firma": 2,
+      "n": 144833,
+      "pct_directa": 0.8944715638010674
+    },
+    {
+      "anio_firma": 2023,
+      "mes_firma": 3,
+      "n": 83922,
+      "pct_directa": 0.7946545601868401
+    },
+    {
+      "anio_firma": 2023,
+      "mes_firma": 4,
+      "n": 44234,
+      "pct_directa": 0.7184744766469232
+    },
+    {
+      "anio_firma": 2023,
+      "mes_firma": 5,
+      "n": 67060,
+      "pct_directa": 0.7740232627497763
+    },
+    {
+      "anio_firma": 2023,
+      "mes_firma": 6,
+      "n": 103188,
+      "pct_directa": 0.8153661278443229
+    },
+    {
+      "anio_firma": 2023,
+      "mes_firma": 7,
+      "n": 47408,
+      "pct_directa": 0.7080239622004725
+    },
+    {
+      "anio_firma": 2023,
+      "mes_firma": 8,
+      "n": 41705,
+      "pct_directa": 0.6825080925548496
+    },
+    {
+      "anio_firma": 2023,
+      "mes_firma": 9,
+      "n": 41938,
+      "pct_directa": 0.7090943774142782
+    },
+    {
+      "anio_firma": 2023,
+      "mes_firma": 10,
+      "n": 40027,
+      "pct_directa": 0.6666749943787943
+    },
+    {
+      "anio_firma": 2023,
+      "mes_firma": 11,
+      "n": 61276,
+      "pct_directa": 0.740110320517005
+    },
+    {
+      "anio_firma": 2023,
+      "mes_firma": 12,
+      "n": 41132,
+      "pct_directa": 0.5584216668287465
+    },
+    {
+      "anio_firma": 2024,
+      "mes_firma": 1,
+      "n": 112610,
+      "pct_directa": 0.790524820175828
+    },
+    {
+      "anio_firma": 2024,
+      "mes_firma": 2,
+      "n": 128357,
+      "pct_directa": 0.8480332198477684
+    },
+    {
+      "anio_firma": 2024,
+      "mes_firma": 3,
+      "n": 82175,
+      "pct_directa": 0.826735625190143
+    },
+    {
+      "anio_firma": 2024,
+      "mes_firma": 4,
+      "n": 74888,
+      "pct_directa": 0.800982800982801
+    },
+    {
+      "anio_firma": 2024,
+      "mes_firma": 5,
+      "n": 73517,
+      "pct_directa": 0.7682576818967042
+    },
+    {
+      "anio_firma": 2024,
+      "mes_firma": 6,
+      "n": 51047,
+      "pct_directa": 0.7175544106411739
+    },
+    {
+      "anio_firma": 2024,
+      "mes_firma": 7,
+      "n": 65359,
+      "pct_directa": 0.76186906164415
+    },
+    {
+      "anio_firma": 2024,
+      "mes_firma": 8,
+      "n": 77907,
+      "pct_directa": 0.7804305133043243
+    },
+    {
+      "anio_firma": 2024,
+      "mes_firma": 9,
+      "n": 87056,
+      "pct_directa": 0.8229415548612388
+    },
+    {
+      "anio_firma": 2024,
+      "mes_firma": 10,
+      "n": 87023,
+      "pct_directa": 0.7419532767199476
+    },
+    {
+      "anio_firma": 2024,
+      "mes_firma": 11,
+      "n": 63247,
+      "pct_directa": 0.7190064350878302
+    },
+    {
+      "anio_firma": 2024,
+      "mes_firma": 12,
+      "n": 47484,
+      "pct_directa": 0.49783084828573837
+    },
+    {
+      "anio_firma": 2025,
+      "mes_firma": 1,
+      "n": 150752,
+      "pct_directa": 0.8380651666312885
+    },
+    {
+      "anio_firma": 2025,
+      "mes_firma": 2,
+      "n": 165746,
+      "pct_directa": 0.8879610971003825
+    },
+    {
+      "anio_firma": 2025,
+      "mes_firma": 3,
+      "n": 97247,
+      "pct_directa": 0.8290230032803069
+    },
+    {
+      "anio_firma": 2025,
+      "mes_firma": 4,
+      "n": 69296,
+      "pct_directa": 0.7306338028169014
+    },
+    {
+      "anio_firma": 2025,
+      "mes_firma": 5,
+      "n": 64454,
+      "pct_directa": 0.6886616811989946
+    },
+    {
+      "anio_firma": 2025,
+      "mes_firma": 6,
+      "n": 53326,
+      "pct_directa": 0.6848254134943554
+    },
+    {
+      "anio_firma": 2025,
+      "mes_firma": 7,
+      "n": 80645,
+      "pct_directa": 0.7367970735941471
+    },
+    {
+      "anio_firma": 2025,
+      "mes_firma": 8,
+      "n": 70638,
+      "pct_directa": 0.7405928820181772
+    },
+    {
+      "anio_firma": 2025,
+      "mes_firma": 9,
+      "n": 86324,
+      "pct_directa": 0.7695542375237477
+    },
+    {
+      "anio_firma": 2025,
+      "mes_firma": 10,
+      "n": 85611,
+      "pct_directa": 0.6780203478524955
+    },
+    {
+      "anio_firma": 2025,
+      "mes_firma": 11,
+      "n": 76519,
+      "pct_directa": 0.711078294279852
+    },
+    {
+      "anio_firma": 2025,
+      "mes_firma": 12,
+      "n": 50299,
+      "pct_directa": 0.5134098093401459
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+[
+  {
+    "name": "filas_minimas",
+    "severity": "error",
+    "passed": true,
+    "observed": 2844586.0,
+    "threshold": 1.0,
+    "description": "Debe haber al menos una fila (umbral mínimo)"
+  },
+  {
+    "name": "id_contrato_duplicado",
+    "severity": "error",
+    "passed": true,
+    "observed": 0.0,
+    "threshold": 0.0,
+    "description": "id_contrato debe ser único tras deduplicar"
+  },
+  {
+    "name": "id_contrato_nulo",
+    "severity": "error",
+    "passed": true,
+    "observed": 0.0,
+    "threshold": 0.0,
+    "description": "id_contrato no puede ser nulo"
+  },
+  {
+    "name": "fecha_firma_nula",
+    "severity": "error",
+    "passed": true,
+    "observed": 0.0,
+    "threshold": 0.0,
+    "description": "La ingesta filtra por fecha de firma: no debería haber nulos"
+  },
+  {
+    "name": "valor_no_positivo_pct",
+    "severity": "warn",
+    "passed": true,
+    "observed": 0.007177494370006743,
+    "threshold": 0.01,
+    "description": "Contratos con valor nulo o <= 0"
+  },
+  {
+    "name": "fin_antes_inicio_pct",
+    "severity": "warn",
+    "passed": true,
+    "observed": 0.00022041871822472584,
+    "threshold": 0.01,
+    "description": "Fecha de fin anterior a la de inicio"
+  },
+  {
+    "name": "duracion_no_parseable_pct",
+    "severity": "warn",
+    "passed": true,
+    "observed": 0.00015854679731953965,
+    "threshold": 0.01,
+    "description": "Duración con unidad desconocida (posible cambio en la fuente)"
+  },
+  {
+    "name": "modalidad_sin_mapear_pct",
+    "severity": "warn",
+    "passed": true,
+    "observed": 0.0,
+    "threshold": 0.005,
+    "description": "Modalidades que no encajan en ningún grupo (posible categoría nueva)"
+  },
+  {
+    "name": "valor_no_confiable_pct",
+    "severity": "warn",
+    "passed": true,
+    "observed": 0.0008672615276880362,
+    "threshold": 0.03,
+    "description": "Mínima cuantía sobre tope legal o valor > 10 billones COP"
+  },
+  {
+    "name": "sin_fecha_inicio_pct",
+    "severity": "warn",
+    "passed": true,
+    "observed": 0.008021553927355334,
+    "threshold": 0.02,
+    "description": "Contratos sin fecha de inicio"
+  }
+]

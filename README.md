@@ -29,6 +29,20 @@ primero y **explica por qué**, a partir de datos abiertos.
 Se excluyen deliberadamente columnas sensibles que no aportan al problema (cuentas bancarias,
 documentos de supervisores y ordenadores del gasto).
 
+También se excluyen los ~426 mil registros **sin fecha de firma**: verificado contra la API,
+todos son contratos nunca firmados (borradores, cancelados, enviados al proveedor o en
+aprobación).
+
+### Parámetros normativos
+
+Viven en [`normativa.py`](src/riesgo_contratos/normativa.py), cada uno con su fuente:
+- **SMMLV 2023–2026.** Si llegan datos de un año sin SMMLV, el check de calidad falla.
+- **Tope de mínima cuantía = 100 SMMLV.** La mínima cuantía es el 10% de la menor cuantía
+  (Ley 1474 de 2011, art. 94), y la menor cuantía llega como máximo a 1.000 SMMLV (Ley 1150 de
+  2007, art. 2). Es el tope más alto posible, así que la bandera es conservadora.
+- **Ventanas de la Ley de Garantías** (Ley 996 de 2005), según la Circular 006 de 2025 de
+  Colombia Compra Eficiente.
+
 ## Hallazgos del EDA (etapa 2)
 
 Cifras reproducibles en [`reports/eda/metricas.json`](reports/eda/metricas.json).
@@ -44,12 +58,24 @@ del valor. Licitación pública: 0,4% de los contratos y 17,6% del valor.
 
 ![Modalidad](reports/eda/02_modalidad_contratos_vs_valor.png)
 
-**3. Fuerte estacionalidad y un posible efecto electoral.** Picos en enero–febrero (contratos de
-prestación de servicios) y una caída entre julio y octubre de 2023, compatible con las
-restricciones de la Ley de Garantías antes de las elecciones regionales. Es una hipótesis: se
-incorporará como variable de contexto y no como conclusión.
+**3. La Ley de Garantías se ve en los datos (experimento natural).** Antes de cada elección, el
+parágrafo del art. 38 de la Ley 996 de 2005 prohíbe a las entidades *territoriales* firmar
+convenios interadministrativos con ejecución de recursos. (La prohibición general de contratación
+directa, art. 33, solo aplica antes de las presidenciales.) Comparando jul–oct 2023 con los mismos
+meses de 2024:
 
-![Por mes](reports/eda/01_contratos_por_mes.png)
+| | Contratos totales | Convenios interadministrativos |
+|---|---|---|
+| Entidades territoriales (restringidas) | −56% | **−87%** |
+| Entidades nacionales | −24% | −58% |
+
+Las nacionales también caen porque muchas veces son la contraparte de una territorial, pero el
+efecto es mucho más fuerte donde aplica la ley. El patrón más útil para el proyecto es la
+**avalancha del mes previo**: 4.882 convenios territoriales en junio de 2023 (~5 veces lo
+normal) y 4.175 en noviembre de 2025, justo antes de la restricción del 8-nov-2025. Firmar
+contratos apresuradamente antes de una restricción es una señal de riesgo conocida.
+
+![Ley de Garantías](reports/eda/01_ley_de_garantias.png)
 
 **4. Distribución log-normal con cola larga.** Mediana ~19 M COP, p99 ~1.861 M COP. Implicación
 para el modelado: usar log(valor) y comparar cada contrato contra contratos similares
@@ -62,8 +88,14 @@ para el modelado: usar log(valor) y comparar cada contrato contra contratos simi
   mayoría "a la espera de aprobación". Sirven para validar, no para entrenar.
 - "Tener días adicionados" (12–20% de los contratos) depende sobre todo de la complejidad:
   48,6% en concursos de méritos frente a 10,4% en mínima cuantía. Usarlo como etiqueta sin
-  controlar por tipo de contrato mediría complejidad, no irregularidad. Además, la tasa sube de
-  12,1% (2024) a 20,1% (2025): posible cambio en cómo se registra, a vigilar (drift).
+  controlar por tipo de contrato mediría complejidad, no irregularidad.
+- **Drift del proxy:** la tasa sube de 12,1% (2024) a 20,1% (2025) de forma *uniforme* en todos
+  los meses y niveles de entidad. Si fuera un efecto de la Ley de Garantías de 2026 se
+  concentraría a finales de 2025; lo más probable es un cambio en cómo se registra el dato.
+  Mitigación: cualquier etiqueta basada en adiciones se normaliza por año y la validación es
+  temporal (entrenar en el pasado, evaluar en el futuro).
+- `fecha_fin` es la fecha de fin **original**: no incluye los días adicionados. Usarla como
+  feature no filtra información posterior a la firma.
 
 ![Adiciones](reports/eda/04_adiciones_por_modalidad.png)
 
@@ -113,6 +145,7 @@ ruff check src tests
 ```
 src/riesgo_contratos/
   config.py            configuración (variables de entorno RC_*)
+  normativa.py         SMMLV, topes legales y ventanas electorales, con fuentes
   ingest.py            descarga de contratos a Parquet crudo
   ingest_sanciones.py  descarga de multas y sanciones
   clean.py             capa staging: tipado, normalización, deduplicación, flags

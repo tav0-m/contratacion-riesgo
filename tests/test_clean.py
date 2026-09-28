@@ -122,6 +122,12 @@ def test_deduplicacion_conserva_version_mas_reciente():
     assert df["valor_contrato"][0] == 2.0
 
 
+def test_quality_falla_si_falta_smmlv_del_anio():
+    df = run([raw_row(fecha_de_firma="2031-01-15T00:00:00.000")])
+    failed = {r.name for r in run_checks(df) if not r.passed and r.severity == "error"}
+    assert "anio_sin_smmlv" in failed
+
+
 def test_quality_detecta_duplicados_y_pasa_en_datos_limpios():
     clean = run([raw_row(id_contrato="a"), raw_row(id_contrato="b")])
     assert all(r.passed for r in run_checks(clean) if r.severity == "error")

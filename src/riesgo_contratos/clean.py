@@ -16,6 +16,7 @@ import polars as pl
 
 from .config import Settings
 from .ingest import write_atomic
+from .normativa import MINIMA_CUANTIA_TOPE_MAX_SMMLV, SMMLV, VALOR_INVEROSIMIL_COP
 
 logger = logging.getLogger(__name__)
 
@@ -109,13 +110,6 @@ MODALIDAD_GRUPOS: tuple[tuple[str, str], ...] = (
 # Modalidades donde, por diseño, no compiten varios oferentes.
 MODALIDADES_NO_COMPETITIVAS = ("directa", "regimen_especial")
 
-# Salario mínimo mensual legal vigente (COP) por año, para topes normativos.
-SMMLV: dict[int, float] = {2023: 1_160_000.0, 2024: 1_300_000.0, 2025: 1_423_500.0}
-# Mínima cuantía = hasta el 10% de la menor cuantía, cuyo máximo es 1.000 SMMLV -> 100 SMMLV.
-MINIMA_CUANTIA_TOPE_SMMLV = 100.0
-# Por encima de 10 billones COP un único contrato es inverosímil (~2% del presupuesto nacional).
-VALOR_INVEROSIMIL_COP = 1e13
-
 
 def fold(expr: pl.Expr) -> pl.Expr:
     """Minúsculas, sin tildes y sin espacios sobrantes: clave de comparación robusta."""
@@ -175,6 +169,11 @@ def transform(raw: pl.LazyFrame) -> pl.LazyFrame:
         pl.col("codigo_unspsc").str.extract(r"(\d{2})", 1).alias("unspsc_segmento"),
         pl.col("codigo_unspsc").str.extract(r"(\d{4})", 1).alias("unspsc_familia"),
         pl.col("tipo_doc_proveedor").is_in(PERSONA_NATURAL_DOCS).alias("proveedor_persona_natural"),
+        fold(pl.col("justificacion_modalidad"))
+        .str.contains("interadministrativ", literal=True)
+        .fill_null(False)
+        .alias("es_interadministrativo"),
+        (pl.col("orden") == "Territorial").fill_null(False).alias("entidad_territorial"),
         pl.col("fecha_firma").dt.year().alias("anio_firma"),
         pl.col("fecha_firma").dt.month().alias("mes_firma"),
     ).with_columns(
@@ -192,7 +191,7 @@ def transform(raw: pl.LazyFrame) -> pl.LazyFrame:
         pl.col("duracion_pactada_dias").is_null().alias("flag_duracion_no_parseable"),
         (
             (pl.col("modalidad_grupo") == "minima_cuantia")
-            & (pl.col("valor_smmlv") > MINIMA_CUANTIA_TOPE_SMMLV)
+            & (pl.col("valor_smmlv") > MINIMA_CUANTIA_TOPE_MAX_SMMLV)
         ).fill_null(False).alias("flag_minima_cuantia_sobre_tope"),
         (pl.col("valor_contrato") > VALOR_INVEROSIMIL_COP).fill_null(False).alias(
             "flag_valor_inverosimil"

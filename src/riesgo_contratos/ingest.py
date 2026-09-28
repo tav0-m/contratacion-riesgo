@@ -5,6 +5,10 @@ limpieza ocurren en una etapa posterior, para poder reprocesar sin volver a desc
 
 Particionado: data/raw/secop_contratos/anio=YYYY/mes=MM.parquet (por fecha de firma).
 
+Los registros sin fecha de firma (~426 mil al 28-sep-2026) quedan fuera a propósito: verificado
+contra la API, todos están en estado Borrador, Cancelado, "enviado Proveedor", "En aprobación" o
+"Aprobado" (2 casos), es decir, contratos que nunca se firmaron ni ejecutaron.
+
 Uso:
     python -m riesgo_contratos.ingest --desde 2025-01 --hasta 2025-03
 """

@@ -19,6 +19,7 @@ from typing import Literal
 import polars as pl
 
 from .config import Settings
+from .normativa import SMMLV
 
 logger = logging.getLogger(__name__)
 
@@ -73,6 +74,13 @@ def run_checks(df: pl.DataFrame) -> list[CheckResult]:
             float(df["fecha_firma"].null_count()),
             0.0,
             "La ingesta filtra por fecha de firma: no debería haber nulos",
+        ),
+        (
+            "anio_sin_smmlv",
+            "error",
+            float(df.filter(~pl.col("anio_firma").is_in(list(SMMLV))).height),
+            0.0,
+            "Hay contratos de un año sin SMMLV en normativa.py: los topes legales no se evalúan",
         ),
         (
             "valor_no_positivo_pct",

@@ -15,6 +15,7 @@ from __future__ import annotations
 import json
 import logging
 import sys
+from datetime import date
 from pathlib import Path
 
 import matplotlib
@@ -25,6 +26,7 @@ import polars as pl
 from matplotlib.ticker import FuncFormatter, PercentFormatter
 
 from .config import Settings
+from .normativa import RESTRICCIONES_ELECTORALES
 
 logger = logging.getLogger(__name__)
 
@@ -109,11 +111,29 @@ def compute_metrics(df: pl.DataFrame) -> dict:
         .sort("n", descending=True)
     )
 
-    por_mes = (
-        df.group_by("anio_firma", "mes_firma")
-        .agg(n=pl.len(), pct_directa=(pl.col("modalidad_grupo") == "directa").mean())
-        .sort("anio_firma", "mes_firma")
+    por_mes_orden = (
+        df.filter(pl.col("orden").is_in(["Territorial", "Nacional"]))
+        .group_by("anio_firma", "mes_firma", "orden")
+        .agg(n=pl.len(), interadministrativos=pl.col("es_interadministrativo").sum())
+        .sort("anio_firma", "mes_firma", "orden")
     )
+
+    # Ley de Garantías 2023: jul-oct 2023 (ventana completa) vs. mismos meses de 2024.
+    def ventana(anio: int) -> pl.DataFrame:
+        return (
+            por_mes_orden.filter((pl.col("anio_firma") == anio) & pl.col("mes_firma").is_between(7, 10))
+            .group_by("orden")
+            .agg(pl.col("n").mean(), pl.col("interadministrativos").mean())
+        )
+
+    garantias = ventana(2023).join(ventana(2024), on="orden", suffix="_2024")
+    ley_garantias = {
+        r["orden"]: {
+            "cambio_contratos": r["n"] / r["n_2024"] - 1,
+            "cambio_interadministrativos": r["interadministrativos"] / r["interadministrativos_2024"] - 1,
+        }
+        for r in garantias.iter_rows(named=True)
+    }
 
     concentracion = (
         fiable.group_by("codigo_entidad", "documento_proveedor")
@@ -160,39 +180,64 @@ def compute_metrics(df: pl.DataFrame) -> dict:
             .sort("anio_firma")
             .iter_rows(named=True)
         },
+        "ley_garantias_jul_oct_2023_vs_2024": ley_garantias,
+        "proxy_adiciones_por_anio_y_orden": df.filter(pl.col("orden").is_in(["Territorial", "Nacional"]))
+        .group_by("anio_firma", "orden")
+        .agg(pct=(pl.col("dias_adicionados") > 0).mean())
+        .sort("anio_firma", "orden")
+        .to_dicts(),
         "modalidad": modalidad.to_dicts(),
-        "por_mes": por_mes.to_dicts(),
+        "por_mes_orden": por_mes_orden.to_dicts(),
     }
 
 
-def plot_por_mes(por_mes: pl.DataFrame, out: Path) -> None:
-    x = [f"{a}-{m:02d}" for a, m in zip(por_mes["anio_firma"], por_mes["mes_firma"], strict=True)]
-    idx = range(len(x))
-    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(10, 6.2), sharex=True, height_ratios=[3, 2])
-    fig.subplots_adjust(top=0.84, hspace=0.25, left=0.11, right=0.98, bottom=0.1)
+def _month_pos(d: date, y0: int) -> float:
+    """Posición continua en el eje de meses (0 = enero de y0)."""
+    return (d.year - y0) * 12 + (d.month - 1) + (d.day - 1) / 30.5
+
+
+def plot_ley_garantias(por_mes_orden: pl.DataFrame, out: Path) -> None:
+    y0 = int(por_mes_orden["anio_firma"].min())
+    n_months = int(por_mes_orden.select(pl.len().over("orden")).max().item())
+    idx = list(range(n_months))
+    labels = [f"{y0 + i // 12}-{i % 12 + 1:02d}" for i in idx]
+
+    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(10, 6.6), sharex=True)
+    fig.subplots_adjust(top=0.83, hspace=0.3, left=0.1, right=0.98, bottom=0.08)
     title(
         fig,
-        "Contratos firmados por mes, 2023–2025",
-        "Pico en enero–febrero (contratos de prestación de servicios) y caída de la contratación "
-        "directa\nentre jul y oct de 2023, compatible con la Ley de Garantías antes de las "
-        "elecciones regionales",
+        "La Ley de Garantías se ve en los datos: experimento natural",
+        "Antes de cada elección, las entidades territoriales no pueden firmar convenios "
+        "interadministrativos (art. 38, Ley 996).\nJul–oct 2023 vs. 2024: convenios −87% en "
+        "territoriales (−58% en nacionales, a menudo su contraparte), tras una avalancha el mes "
+        "previo.",
     )
-    # Ventana jul-oct 2023 (índices 6..9): hipótesis, no efecto demostrado.
-    for ax in (ax1, ax2):
-        ax.axvspan(5.5, 9.5, color=SHADE, zorder=0, lw=0)
-    ax1.text(7.5, por_mes["n"].max() * 0.97, "Ley de Garantías\n(hipótesis)", ha="center",
-             va="top", fontsize=8.5, color=TEXT_SECONDARY)
+    for r in RESTRICCIONES_ELECTORALES:
+        if not r.solo_territoriales:
+            continue
+        a, b = _month_pos(r.inicio, y0), min(_month_pos(r.fin, y0), n_months - 0.5)
+        if a > n_months:
+            continue
+        for ax in (ax1, ax2):
+            ax.axvspan(a, b, color=SHADE, zorder=0, lw=0)
+        ax1.text((a + b) / 2, 0.97, "restricción\nart. 38", transform=ax1.get_xaxis_transform(),
+                 ha="center", va="top", fontsize=8, color=TEXT_SECONDARY)
 
-    ax1.plot(idx, por_mes["n"], color=SERIES_1, lw=2, marker="o", ms=4)
-    ax1.set_ylabel("Contratos")
+    series = (("Territorial", SERIES_1, "Entidades territoriales"),
+              ("Nacional", SERIES_2, "Entidades nacionales"))
+    for orden, color, label in series:
+        s = por_mes_orden.filter(pl.col("orden") == orden).sort("anio_firma", "mes_firma")
+        ax1.plot(idx, s["n"], color=color, lw=2, marker="o", ms=3.5, label=label)
+        ax2.plot(idx, s["interadministrativos"], color=color, lw=2, marker="o", ms=3.5)
+
+    ax1.set_ylabel("Contratos\nfirmados")
     ax1.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v / 1000:.0f} mil" if v else "0"))
     ax1.set_ylim(0, None)
-
-    ax2.plot(idx, por_mes["pct_directa"], color=SERIES_1, lw=2, marker="o", ms=4)
-    ax2.set_ylabel("% contratación\ndirecta")
-    ax2.yaxis.set_major_formatter(PercentFormatter(1.0, decimals=0))
-    ax2.set_ylim(0.4, 1.0)
-    ax2.set_xticks(list(idx)[::3], x[::3], rotation=0, fontsize=8.5)
+    ax2.legend(*ax1.get_legend_handles_labels(), loc="upper center", ncol=2)
+    ax2.set_ylabel("Convenios\ninteradministrativos")
+    ax2.yaxis.set_major_formatter(FuncFormatter(lambda v, _: miles(v)))
+    ax2.set_ylim(0, None)
+    ax2.set_xticks(idx[::3], labels[::3], fontsize=8.5)
     fig.savefig(out, dpi=150)
     plt.close(fig)
 
@@ -299,7 +344,7 @@ def main() -> int:
 
     setup_style()
     modalidad = pl.DataFrame(metrics["modalidad"])
-    plot_por_mes(pl.DataFrame(metrics["por_mes"]), out_dir / "01_contratos_por_mes.png")
+    plot_ley_garantias(pl.DataFrame(metrics["por_mes_orden"]), out_dir / "01_ley_de_garantias.png")
     plot_modalidad(modalidad, out_dir / "02_modalidad_contratos_vs_valor.png")
     plot_distribucion_valor(df, out_dir / "03_distribucion_valor.png")
     plot_adiciones(modalidad, out_dir / "04_adiciones_por_modalidad.png")

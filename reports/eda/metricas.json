@@ -17,7 +17,7 @@
   },
   "persona_natural": {
     "pct_contratos": 0.8536033011482163,
-    "pct_valor_fiable": 0.15821544459275008
+    "pct_valor_fiable": 0.1582154445927502
   },
   "concentracion_entidades_20+_proveedores": {
     "entidades": 2389,
@@ -29,6 +29,48 @@
     "2024": 0.1212481723416117,
     "2025": 0.20146508992184475
   },
+  "ley_garantias_jul_oct_2023_vs_2024": {
+    "Nacional": {
+      "cambio_contratos": -0.24221250321584775,
+      "cambio_interadministrativos": -0.5790711346266901
+    },
+    "Territorial": {
+      "cambio_contratos": -0.5565791422857567,
+      "cambio_interadministrativos": -0.8653694968553459
+    }
+  },
+  "proxy_adiciones_por_anio_y_orden": [
+    {
+      "anio_firma": 2023,
+      "orden": "Nacional",
+      "pct": 0.10878781154108096
+    },
+    {
+      "anio_firma": 2023,
+      "orden": "Territorial",
+      "pct": 0.13718582109343305
+    },
+    {
+      "anio_firma": 2024,
+      "orden": "Nacional",
+      "pct": 0.12582561456989877
+    },
+    {
+      "anio_firma": 2024,
+      "orden": "Territorial",
+      "pct": 0.11965826873282583
+    },
+    {
+      "anio_firma": 2025,
+      "orden": "Nacional",
+      "pct": 0.1963976666126825
+    },
+    {
+      "anio_firma": 2025,
+      "orden": "Territorial",
+      "pct": 0.2031950121233114
+    }
+  ],
   "modalidad": [
     {
       "modalidad_grupo": "directa",
@@ -38,7 +80,7 @@
       "valor": 146491196825712.0,
       "mediana": 18300000.0,
       "pct_contratos": 0.7694729566973894,
-      "pct_valor": 0.33363209499681895
+      "pct_valor": 0.333632094996819
     },
     {
       "modalidad_grupo": "regimen_especial",
@@ -48,7 +90,7 @@
       "valor": 64134337166041.0,
       "mediana": 15583333.0,
       "pct_contratos": 0.1431726796096163,
-      "pct_valor": 0.14606524988253067
+      "pct_valor": 0.1460652498825307
     },
     {
       "modalidad_grupo": "minima_cuantia",
@@ -58,7 +100,7 @@
       "valor": 4357276517136.652,
       "mediana": 25958130.845,
       "pct_contratos": 0.046926336556532305,
-      "pct_valor": 0.00992364950518028
+      "pct_valor": 0.009923649505180281
     },
     {
       "modalidad_grupo": "seleccion_abreviada",
@@ -68,7 +110,7 @@
       "valor": 53611479705625.59,
       "mediana": 254514700.5,
       "pct_contratos": 0.016662530153772816,
-      "pct_valor": 0.12209955736348987
+      "pct_valor": 0.1220995573634899
     },
     {
       "modalidad_grupo": "directa_con_ofertas",
@@ -78,7 +120,7 @@
       "valor": 57327466335326.27,
       "mediana": 159054766.0,
       "pct_contratos": 0.00985732194421262,
-      "pct_valor": 0.13056267617957973
+      "pct_valor": 0.13056267617957976
     },
     {
       "modalidad_grupo": "regimen_especial_con_ofertas",
@@ -88,7 +130,7 @@
       "valor": 27771000104618.69,
       "mediana": 232369970.35,
       "pct_contratos": 0.007713248957844833,
-      "pct_valor": 0.06324814832446352
+      "pct_valor": 0.06324814832446353
     },
     {
       "modalidad_grupo": "licitacion",
@@ -98,7 +140,7 @@
       "valor": 77189323654066.55,
       "mediana": 2062931723.0,
       "pct_contratos": 0.003704229719192881,
-      "pct_valor": 0.17579783850583997
+      "pct_valor": 0.17579783850584
     },
     {
       "modalidad_grupo": "concurso_meritos",
@@ -108,7 +150,7 @@
       "valor": 7970900515736.62,
       "mediana": 349999895.0,
       "pct_contratos": 0.002399294660101681,
-      "pct_valor": 0.018153638550993577
+      "pct_valor": 0.01815363855099358
     },
     {
       "modalidad_grupo": "enajenacion",
@@ -118,225 +160,513 @@
       "valor": 227068794790.09,
       "mediana": 56738440.0,
       "pct_contratos": 9.14017013372069e-05,
-      "pct_valor": 0.0005171466911035818
+      "pct_valor": 0.0005171466911035819
     }
   ],
-  "por_mes": [
+  "por_mes_orden": [
     {
       "anio_firma": 2023,
       "mes_firma": 1,
-      "n": 126336,
-      "pct_directa": 0.7999303444782169
+      "orden": "Nacional",
+      "n": 42638,
+      "interadministrativos": 167
+    },
+    {
+      "anio_firma": 2023,
+      "mes_firma": 1,
+      "orden": "Territorial",
+      "n": 81943,
+      "interadministrativos": 455
     },
     {
       "anio_firma": 2023,
       "mes_firma": 2,
-      "n": 144833,
-      "pct_directa": 0.8944715638010674
+      "orden": "Nacional",
+      "n": 47188,
+      "interadministrativos": 239
+    },
+    {
+      "anio_firma": 2023,
+      "mes_firma": 2,
+      "orden": "Territorial",
+      "n": 95307,
+      "interadministrativos": 645
     },
     {
       "anio_firma": 2023,
       "mes_firma": 3,
-      "n": 83922,
-      "pct_directa": 0.7946545601868401
+      "orden": "Nacional",
+      "n": 20242,
+      "interadministrativos": 400
+    },
+    {
+      "anio_firma": 2023,
+      "mes_firma": 3,
+      "orden": "Territorial",
+      "n": 62012,
+      "interadministrativos": 1158
     },
     {
       "anio_firma": 2023,
       "mes_firma": 4,
-      "n": 44234,
-      "pct_directa": 0.7184744766469232
+      "orden": "Nacional",
+      "n": 10797,
+      "interadministrativos": 285
+    },
+    {
+      "anio_firma": 2023,
+      "mes_firma": 4,
+      "orden": "Territorial",
+      "n": 32807,
+      "interadministrativos": 1006
     },
     {
       "anio_firma": 2023,
       "mes_firma": 5,
-      "n": 67060,
-      "pct_directa": 0.7740232627497763
+      "orden": "Nacional",
+      "n": 17615,
+      "interadministrativos": 458
+    },
+    {
+      "anio_firma": 2023,
+      "mes_firma": 5,
+      "orden": "Territorial",
+      "n": 48468,
+      "interadministrativos": 1173
     },
     {
       "anio_firma": 2023,
       "mes_firma": 6,
-      "n": 103188,
-      "pct_directa": 0.8153661278443229
+      "orden": "Nacional",
+      "n": 19687,
+      "interadministrativos": 1396
+    },
+    {
+      "anio_firma": 2023,
+      "mes_firma": 6,
+      "orden": "Territorial",
+      "n": 81345,
+      "interadministrativos": 4882
     },
     {
       "anio_firma": 2023,
       "mes_firma": 7,
-      "n": 47408,
-      "pct_directa": 0.7080239622004725
+      "orden": "Nacional",
+      "n": 18432,
+      "interadministrativos": 195
+    },
+    {
+      "anio_firma": 2023,
+      "mes_firma": 7,
+      "orden": "Territorial",
+      "n": 28525,
+      "interadministrativos": 195
     },
     {
       "anio_firma": 2023,
       "mes_firma": 8,
-      "n": 41705,
-      "pct_directa": 0.6825080925548496
+      "orden": "Nacional",
+      "n": 16741,
+      "interadministrativos": 260
+    },
+    {
+      "anio_firma": 2023,
+      "mes_firma": 8,
+      "orden": "Territorial",
+      "n": 24522,
+      "interadministrativos": 167
     },
     {
       "anio_firma": 2023,
       "mes_firma": 9,
-      "n": 41938,
-      "pct_directa": 0.7090943774142782
+      "orden": "Nacional",
+      "n": 20275,
+      "interadministrativos": 486
+    },
+    {
+      "anio_firma": 2023,
+      "mes_firma": 9,
+      "orden": "Territorial",
+      "n": 21262,
+      "interadministrativos": 200
     },
     {
       "anio_firma": 2023,
       "mes_firma": 10,
-      "n": 40027,
-      "pct_directa": 0.6666749943787943
+      "orden": "Nacional",
+      "n": 18190,
+      "interadministrativos": 491
+    },
+    {
+      "anio_firma": 2023,
+      "mes_firma": 10,
+      "orden": "Territorial",
+      "n": 21477,
+      "interadministrativos": 123
     },
     {
       "anio_firma": 2023,
       "mes_firma": 11,
-      "n": 61276,
-      "pct_directa": 0.740110320517005
+      "orden": "Nacional",
+      "n": 17797,
+      "interadministrativos": 646
+    },
+    {
+      "anio_firma": 2023,
+      "mes_firma": 11,
+      "orden": "Territorial",
+      "n": 42875,
+      "interadministrativos": 435
     },
     {
       "anio_firma": 2023,
       "mes_firma": 12,
-      "n": 41132,
-      "pct_directa": 0.5584216668287465
+      "orden": "Nacional",
+      "n": 11760,
+      "interadministrativos": 530
+    },
+    {
+      "anio_firma": 2023,
+      "mes_firma": 12,
+      "orden": "Territorial",
+      "n": 28838,
+      "interadministrativos": 1087
     },
     {
       "anio_firma": 2024,
       "mes_firma": 1,
-      "n": 112610,
-      "pct_directa": 0.790524820175828
+      "orden": "Nacional",
+      "n": 55579,
+      "interadministrativos": 77
+    },
+    {
+      "anio_firma": 2024,
+      "mes_firma": 1,
+      "orden": "Territorial",
+      "n": 56108,
+      "interadministrativos": 251
     },
     {
       "anio_firma": 2024,
       "mes_firma": 2,
-      "n": 128357,
-      "pct_directa": 0.8480332198477684
+      "orden": "Nacional",
+      "n": 46816,
+      "interadministrativos": 152
+    },
+    {
+      "anio_firma": 2024,
+      "mes_firma": 2,
+      "orden": "Territorial",
+      "n": 79412,
+      "interadministrativos": 640
     },
     {
       "anio_firma": 2024,
       "mes_firma": 3,
-      "n": 82175,
-      "pct_directa": 0.826735625190143
+      "orden": "Nacional",
+      "n": 20021,
+      "interadministrativos": 214
+    },
+    {
+      "anio_firma": 2024,
+      "mes_firma": 3,
+      "orden": "Territorial",
+      "n": 60465,
+      "interadministrativos": 1008
     },
     {
       "anio_firma": 2024,
       "mes_firma": 4,
-      "n": 74888,
-      "pct_directa": 0.800982800982801
+      "orden": "Nacional",
+      "n": 22192,
+      "interadministrativos": 274
+    },
+    {
+      "anio_firma": 2024,
+      "mes_firma": 4,
+      "orden": "Territorial",
+      "n": 51447,
+      "interadministrativos": 849
     },
     {
       "anio_firma": 2024,
       "mes_firma": 5,
-      "n": 73517,
-      "pct_directa": 0.7682576818967042
+      "orden": "Nacional",
+      "n": 18621,
+      "interadministrativos": 303
+    },
+    {
+      "anio_firma": 2024,
+      "mes_firma": 5,
+      "orden": "Territorial",
+      "n": 54070,
+      "interadministrativos": 1081
     },
     {
       "anio_firma": 2024,
       "mes_firma": 6,
-      "n": 51047,
-      "pct_directa": 0.7175544106411739
+      "orden": "Nacional",
+      "n": 16343,
+      "interadministrativos": 525
+    },
+    {
+      "anio_firma": 2024,
+      "mes_firma": 6,
+      "orden": "Territorial",
+      "n": 33780,
+      "interadministrativos": 993
     },
     {
       "anio_firma": 2024,
       "mes_firma": 7,
-      "n": 65359,
-      "pct_directa": 0.76186906164415
+      "orden": "Nacional",
+      "n": 24351,
+      "interadministrativos": 985
+    },
+    {
+      "anio_firma": 2024,
+      "mes_firma": 7,
+      "orden": "Territorial",
+      "n": 40280,
+      "interadministrativos": 1109
     },
     {
       "anio_firma": 2024,
       "mes_firma": 8,
-      "n": 77907,
-      "pct_directa": 0.7804305133043243
+      "orden": "Nacional",
+      "n": 21379,
+      "interadministrativos": 740
+    },
+    {
+      "anio_firma": 2024,
+      "mes_firma": 8,
+      "orden": "Territorial",
+      "n": 55292,
+      "interadministrativos": 1170
     },
     {
       "anio_firma": 2024,
       "mes_firma": 9,
-      "n": 87056,
-      "pct_directa": 0.8229415548612388
+      "orden": "Nacional",
+      "n": 25966,
+      "interadministrativos": 917
+    },
+    {
+      "anio_firma": 2024,
+      "mes_firma": 9,
+      "orden": "Territorial",
+      "n": 59845,
+      "interadministrativos": 1269
     },
     {
       "anio_firma": 2024,
       "mes_firma": 10,
-      "n": 87023,
-      "pct_directa": 0.7419532767199476
+      "orden": "Nacional",
+      "n": 25479,
+      "interadministrativos": 760
+    },
+    {
+      "anio_firma": 2024,
+      "mes_firma": 10,
+      "orden": "Territorial",
+      "n": 60599,
+      "interadministrativos": 1540
     },
     {
       "anio_firma": 2024,
       "mes_firma": 11,
-      "n": 63247,
-      "pct_directa": 0.7190064350878302
+      "orden": "Nacional",
+      "n": 15115,
+      "interadministrativos": 596
+    },
+    {
+      "anio_firma": 2024,
+      "mes_firma": 11,
+      "orden": "Territorial",
+      "n": 47567,
+      "interadministrativos": 2274
     },
     {
       "anio_firma": 2024,
       "mes_firma": 12,
-      "n": 47484,
-      "pct_directa": 0.49783084828573837
+      "orden": "Nacional",
+      "n": 15182,
+      "interadministrativos": 1016
+    },
+    {
+      "anio_firma": 2024,
+      "mes_firma": 12,
+      "orden": "Territorial",
+      "n": 31806,
+      "interadministrativos": 2250
     },
     {
       "anio_firma": 2025,
       "mes_firma": 1,
-      "n": 150752,
-      "pct_directa": 0.8380651666312885
+      "orden": "Nacional",
+      "n": 57559,
+      "interadministrativos": 149
+    },
+    {
+      "anio_firma": 2025,
+      "mes_firma": 1,
+      "orden": "Territorial",
+      "n": 91248,
+      "interadministrativos": 525
     },
     {
       "anio_firma": 2025,
       "mes_firma": 2,
-      "n": 165746,
-      "pct_directa": 0.8879610971003825
+      "orden": "Nacional",
+      "n": 59898,
+      "interadministrativos": 181
+    },
+    {
+      "anio_firma": 2025,
+      "mes_firma": 2,
+      "orden": "Territorial",
+      "n": 102867,
+      "interadministrativos": 1214
     },
     {
       "anio_firma": 2025,
       "mes_firma": 3,
-      "n": 97247,
-      "pct_directa": 0.8290230032803069
+      "orden": "Nacional",
+      "n": 25746,
+      "interadministrativos": 249
+    },
+    {
+      "anio_firma": 2025,
+      "mes_firma": 3,
+      "orden": "Territorial",
+      "n": 69994,
+      "interadministrativos": 1544
     },
     {
       "anio_firma": 2025,
       "mes_firma": 4,
-      "n": 69296,
-      "pct_directa": 0.7306338028169014
+      "orden": "Nacional",
+      "n": 20479,
+      "interadministrativos": 327
+    },
+    {
+      "anio_firma": 2025,
+      "mes_firma": 4,
+      "orden": "Territorial",
+      "n": 47676,
+      "interadministrativos": 1303
     },
     {
       "anio_firma": 2025,
       "mes_firma": 5,
-      "n": 64454,
-      "pct_directa": 0.6886616811989946
+      "orden": "Nacional",
+      "n": 18670,
+      "interadministrativos": 353
+    },
+    {
+      "anio_firma": 2025,
+      "mes_firma": 5,
+      "orden": "Territorial",
+      "n": 44903,
+      "interadministrativos": 1247
     },
     {
       "anio_firma": 2025,
       "mes_firma": 6,
-      "n": 53326,
-      "pct_directa": 0.6848254134943554
+      "orden": "Nacional",
+      "n": 15505,
+      "interadministrativos": 369
+    },
+    {
+      "anio_firma": 2025,
+      "mes_firma": 6,
+      "orden": "Territorial",
+      "n": 37089,
+      "interadministrativos": 1080
     },
     {
       "anio_firma": 2025,
       "mes_firma": 7,
-      "n": 80645,
-      "pct_directa": 0.7367970735941471
+      "orden": "Nacional",
+      "n": 19310,
+      "interadministrativos": 349
+    },
+    {
+      "anio_firma": 2025,
+      "mes_firma": 7,
+      "orden": "Territorial",
+      "n": 60541,
+      "interadministrativos": 1765
     },
     {
       "anio_firma": 2025,
       "mes_firma": 8,
-      "n": 70638,
-      "pct_directa": 0.7405928820181772
+      "orden": "Nacional",
+      "n": 17162,
+      "interadministrativos": 321
+    },
+    {
+      "anio_firma": 2025,
+      "mes_firma": 8,
+      "orden": "Territorial",
+      "n": 52752,
+      "interadministrativos": 1194
     },
     {
       "anio_firma": 2025,
       "mes_firma": 9,
-      "n": 86324,
-      "pct_directa": 0.7695542375237477
+      "orden": "Nacional",
+      "n": 24399,
+      "interadministrativos": 447
+    },
+    {
+      "anio_firma": 2025,
+      "mes_firma": 9,
+      "orden": "Territorial",
+      "n": 61155,
+      "interadministrativos": 1426
     },
     {
       "anio_firma": 2025,
       "mes_firma": 10,
-      "n": 85611,
-      "pct_directa": 0.6780203478524955
+      "orden": "Nacional",
+      "n": 22747,
+      "interadministrativos": 653
+    },
+    {
+      "anio_firma": 2025,
+      "mes_firma": 10,
+      "orden": "Territorial",
+      "n": 61982,
+      "interadministrativos": 2719
     },
     {
       "anio_firma": 2025,
       "mes_firma": 11,
-      "n": 76519,
-      "pct_directa": 0.711078294279852
+      "orden": "Nacional",
+      "n": 18650,
+      "interadministrativos": 1132
+    },
+    {
+      "anio_firma": 2025,
+      "mes_firma": 11,
+      "orden": "Territorial",
+      "n": 57150,
+      "interadministrativos": 4175
     },
     {
       "anio_firma": 2025,
       "mes_firma": 12,
-      "n": 50299,
-      "pct_directa": 0.5134098093401459
+      "orden": "Nacional",
+      "n": 14782,
+      "interadministrativos": 339
+    },
+    {
+      "anio_firma": 2025,
+      "mes_firma": 12,
+      "orden": "Territorial",
+      "n": 34393,
+      "interadministrativos": 373
     }
   ]
 }

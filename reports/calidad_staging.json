@@ -32,6 +32,14 @@
     "description": "La ingesta filtra por fecha de firma: no debería haber nulos"
   },
   {
+    "name": "anio_sin_smmlv",
+    "severity": "error",
+    "passed": true,
+    "observed": 0.0,
+    "threshold": 0.0,
+    "description": "Hay contratos de un año sin SMMLV en normativa.py: los topes legales no se evalúan"
+  },
+  {
     "name": "valor_no_positivo_pct",
     "severity": "warn",
     "passed": true,

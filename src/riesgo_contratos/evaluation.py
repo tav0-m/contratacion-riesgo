@@ -27,13 +27,26 @@ import polars as pl
 from .config import Settings
 from .ingest import write_atomic
 from .privacy import SaltMissingError, seudonimizar_proveedores
-from .rules import REGLAS, aplicar_reglas
+from .rules import REGLAS, REGLAS_VERSION, aplicar_reglas
 
 logger = logging.getLogger(__name__)
 
 KS = (100, 1_000, 10_000)
-ESTRATO = ("tipo_contrato", "modalidad_grupo")
+# El tramo de duración entra al estrato porque la etiqueta es relativa a la duración: 30 días
+# de prórroga sobre un contrato de 26 días ya superan el 50%. Sin él, el lift premiaría
+# simplemente encontrar contratos cortos (hallazgo del análisis de errores de la etapa 4).
+ESTRATO = ("tipo_contrato", "modalidad_grupo", "tramo_duracion")
+TRAMOS_DURACION = [30, 90, 180]
+MAX_POR_ENTIDAD = 20
 SEED = 42
+
+
+def tramo_duracion(expr: pl.Expr) -> pl.Expr:
+    return (
+        expr.cut(TRAMOS_DURACION, labels=["<=30", "31-90", "91-180", ">180"], left_closed=False)
+        .cast(pl.String)
+        .fill_null("desconocida")
+    )
 
 
 def etiquetas(df: pl.DataFrame, sanciones: pl.DataFrame) -> pl.DataFrame:
@@ -41,6 +54,7 @@ def etiquetas(df: pl.DataFrame, sanciones: pl.DataFrame) -> pl.DataFrame:
         sanciones.filter(pl.col("tipo") != "Comentarios positivos")["id_contrato"].unique().implode()
     )
     return df.with_columns(
+        tramo_duracion(pl.col("duracion_pactada_dias")).alias("tramo_duracion"),
         pl.col("id_contrato").is_in(sancionados).alias("y_sancion"),
         (
             (pl.col("dias_adicionados").fill_null(0) / pl.col("duracion_pactada_dias")) > 0.5
@@ -51,6 +65,15 @@ def etiquetas(df: pl.DataFrame, sanciones: pl.DataFrame) -> pl.DataFrame:
 
 
 Ranker = Callable[[pl.DataFrame], pl.DataFrame]
+
+
+def diversificar(ranked: pl.DataFrame, max_por_entidad: int = MAX_POR_ENTIDAD) -> pl.DataFrame:
+    """Conserva el orden pero limita cuántos contratos de una misma entidad entran a la lista.
+
+    Un auditor no puede revisar 900 contratos de la misma entidad: ese patrón se reporta una vez
+    a nivel entidad y la lista de contratos se reparte entre más entidades.
+    """
+    return ranked.filter(pl.int_range(pl.len()).over("codigo_entidad") < max_por_entidad)
 
 
 def ranking_aleatorio(df: pl.DataFrame) -> pl.DataFrame:
@@ -73,10 +96,15 @@ RANKERS: dict[str, Ranker] = {
 }
 
 
-def metricas_top_k(ranked: pl.DataFrame, ks: tuple[int, ...] = KS) -> list[dict]:
+def metricas_top_k(
+    ranked: pl.DataFrame, ks: tuple[int, ...] = KS, poblacion: pl.DataFrame | None = None
+) -> list[dict]:
+    """Métricas del top-K. `poblacion` fija las tasas base cuando `ranked` es un subconjunto
+    (p. ej. una lista diversificada); por defecto es el propio ranking."""
     n = ranked.height
-    base_sancion = ranked["y_sancion"].mean()
-    base_prorroga = ranked["y_prorroga"].mean()
+    ref = ranked if poblacion is None else poblacion
+    base_sancion = ref["y_sancion"].mean()
+    base_prorroga = ref["y_prorroga"].mean()
     rows = []
     for k in ks:
         top = ranked.head(k)
@@ -84,6 +112,9 @@ def metricas_top_k(ranked: pl.DataFrame, ks: tuple[int, ...] = KS) -> list[dict]
         esperados_estrato = float(top["tasa_estrato_prorroga"].sum())
         rows.append({
             "k": k,
+            "entidades_distintas": (
+                top["codigo_entidad"].n_unique() if "codigo_entidad" in top.columns else None
+            ),
             "sancion_aciertos": int(top["y_sancion"].sum()),
             "sancion_esperados_azar": base_sancion * k,
             "prorroga_precision": hits_p / k,
@@ -153,24 +184,27 @@ def main() -> int:
     write_atomic(scored, settings.data_dir / "scores" / "reglas.parquet")
 
     test = etiquetas(
-        scored.filter((pl.col("fecha_firma") > settings.train_end) & pl.col("historia_suficiente")),
+        scored.filter(
+            pl.col("fecha_firma").is_between(settings.train_end, settings.test_end, closed="right")
+            & pl.col("historia_suficiente")
+        ),
         pl.read_parquet(settings.sanciones_raw_path),
     )
     res = evaluar(test)
     out_dir = settings.reports_dir / "evaluacion"
     out_dir.mkdir(parents=True, exist_ok=True)
-    (out_dir / "baseline_reglas.json").write_text(
+    (out_dir / f"baseline_reglas_{REGLAS_VERSION}.json").write_text(
         json.dumps(res, ensure_ascii=False, indent=2, default=str), encoding="utf-8"
     )
     tabla = tabla_markdown(res)
-    (out_dir / "baseline_reglas.md").write_text(tabla + "\n", encoding="utf-8")
+    (out_dir / f"baseline_reglas_{REGLAS_VERSION}.md").write_text(tabla + "\n", encoding="utf-8")
     logger.info("Evaluación sobre %d contratos de test\n%s", test.height, tabla)
 
     try:
         muestra = seudonimizar_proveedores(
             ranking_reglas(test).head(50).select(MUESTRA_COLUMNAS), settings.pseudo_salt
         ).with_columns(pl.col("razones").list.join("; "))
-        muestra.write_csv(out_dir / "top50_reglas_2025.csv")
+        muestra.write_csv(out_dir / f"top50_reglas_{REGLAS_VERSION}_2025.csv")
     except SaltMissingError as exc:
         logger.warning("No se publica la muestra top-50: %s", exc)
     return 0

@@ -4,7 +4,7 @@ import polars as pl
 import pytest
 from helpers import raw_row, run
 
-from riesgo_contratos.evaluation import etiquetas, metricas_top_k
+from riesgo_contratos.evaluation import diversificar, etiquetas, metricas_top_k
 from riesgo_contratos.features import build_features, prior_cumulative
 from riesgo_contratos.privacy import SaltMissingError, pseudonimo, seudonimizar_proveedores
 from riesgo_contratos.rules import REGLAS, aplicar_reglas
@@ -34,12 +34,19 @@ def features(rows: list[dict]) -> pl.DataFrame:
 
 
 def test_prior_cumulative_excluye_mismo_dia_y_futuro():
-    lf = pl.LazyFrame({
-        "k": ["a", "a", "a", "a", "b"],
-        "fecha_firma": [date(2024, 1, 1), date(2024, 1, 1), date(2024, 1, 2), date(2024, 1, 3),
-                        date(2024, 1, 1)],
-        "v": [1, 1, 5, 7, 100],
-    })
+    lf = pl.LazyFrame(
+        {
+            "k": ["a", "a", "a", "a", "b"],
+            "fecha_firma": [
+                date(2024, 1, 1),
+                date(2024, 1, 1),
+                date(2024, 1, 2),
+                date(2024, 1, 3),
+                date(2024, 1, 1),
+            ],
+            "v": [1, 1, 5, 7, 100],
+        }
+    )
     out = prior_cumulative(lf, ["k"], {"n": pl.len(), "v": pl.col("v").sum()}, prefix="p_")
     got = out.collect().sort("k", "fecha_firma")
     assert got.filter(pl.col("k") == "a")["p_n"].to_list() == [0, 2, 3]
@@ -48,20 +55,24 @@ def test_prior_cumulative_excluye_mismo_dia_y_futuro():
 
 
 def test_historia_de_proveedor_solo_usa_el_pasado():
-    df = features([
-        contrato(1, "2024-03-01"),
-        contrato(2, "2024-03-01"),  # mismo día: no se ven entre sí
-        contrato(3, "2024-05-01"),
-    ])
+    df = features(
+        [
+            contrato(1, "2024-03-01"),
+            contrato(2, "2024-03-01"),  # mismo día: no se ven entre sí
+            contrato(3, "2024-05-01"),
+        ]
+    )
     assert df["proveedor_nuevo"].to_list() == [True, True, False]
     assert df["par_prev_n"].to_list() == [0, 0, 2]
 
 
 def test_proveedor_nuevo_es_null_durante_warmup_y_con_documento_invalido():
-    df = features([
-        contrato(1, "2023-05-01"),
-        contrato(2, "2024-05-01", documento_proveedor="No Definido"),
-    ])
+    df = features(
+        [
+            contrato(1, "2023-05-01"),
+            contrato(2, "2024-05-01", documento_proveedor="No Definido"),
+        ]
+    )
     assert df["proveedor_nuevo"].to_list() == [None, None]
 
 
@@ -71,14 +82,18 @@ def test_estadisticas_de_pares_no_ven_el_periodo_de_test():
     base = features([*train, test_normal]).filter(pl.col("id_contrato") == "C100")
     # Agregar contratos gigantes en 2025 no debe mover la mediana de pares del contrato de test.
     gigantes = [contrato(200 + i, "2025-03-01", valor_del_contrato="9e11") for i in range(40)]
-    con_gigantes = features([*train, test_normal, *gigantes]).filter(pl.col("id_contrato") == "C100")
+    con_gigantes = features([*train, test_normal, *gigantes]).filter(
+        pl.col("id_contrato") == "C100"
+    )
     assert base["peer_mediana"][0] == pytest.approx(7.0)
     assert con_gigantes["peer_mediana"][0] == pytest.approx(base["peer_mediana"][0])
 
 
 def test_cuota_proveedor_requiere_historia_minima_de_la_entidad():
     pocos = [contrato(i, "2024-02-01") for i in range(5)] + [contrato(99, "2024-06-01")]
-    assert features(pocos).filter(pl.col("id_contrato") == "C99")["cuota_proveedor_previa"][0] is None
+    assert (
+        features(pocos).filter(pl.col("id_contrato") == "C99")["cuota_proveedor_previa"][0] is None
+    )
 
     muchos = [contrato(i, "2024-02-01") for i in range(25)] + [contrato(99, "2024-06-01")]
     cuota = features(muchos).filter(pl.col("id_contrato") == "C99")["cuota_proveedor_previa"][0]
@@ -99,21 +114,75 @@ def test_firma_pre_restriccion(orden, fecha, esperado):
     assert features([contrato(1, fecha, orden=orden)])["firma_pre_restriccion"][0] is esperado
 
 
+def test_proveedor_tipo():
+    df = features(
+        [
+            contrato(1, "2024-03-01", nit_entidad="800111222", codigo_entidad="E1"),
+            # Proveedor cuyo NIT (con dígito de verificación) es el de una entidad compradora.
+            contrato(2, "2024-03-01", documento_proveedor="8001112221", tipodocproveedor="NIT"),
+            contrato(
+                3,
+                "2024-03-01",
+                documento_proveedor="9001234567",
+                tipodocproveedor="NIT",
+                proveedor_adjudicado="Consorcio Vías 2024",
+            ),
+            contrato(
+                4,
+                "2024-03-01",
+                documento_proveedor="9007654321",
+                tipodocproveedor="NIT",
+                proveedor_adjudicado="Construcciones SAS",
+            ),
+            contrato(
+                5,
+                "2024-03-01",
+                documento_proveedor="9007654322",
+                tipodocproveedor="NIT",
+                justificacion_modalidad_de="Contratos o convenios Interadministrativos",
+            ),
+        ]
+    )
+    assert df["proveedor_tipo"].to_list() == [
+        "persona_natural",
+        "entidad_publica",
+        "consorcio_ut",
+        "persona_juridica",
+        "entidad_publica",
+    ]
+
+
+def test_contratos_gemelos():
+    df = features(
+        [
+            contrato(1, "2024-03-01", valor_del_contrato="1000000"),
+            contrato(2, "2024-03-01", valor_del_contrato="1000000"),
+            contrato(3, "2024-03-01", valor_del_contrato="2000000"),
+            contrato(4, "2024-03-02", valor_del_contrato="1000000"),
+        ]
+    )
+    assert df["n_gemelos"].to_list() == [1, 1, 0, 0]
+
+
 # --- Reglas --------------------------------------------------------------------------------
 
 
 def test_reglas_nulls_no_activan_y_razones_explican_el_score():
-    df = pl.DataFrame({
-        "modalidad_no_competitiva": [True, True],
-        "valor_sobre_p90_pares": [True, None],
-        "valor_vs_pares_log10": [1.0, None],
-        "proveedor_nuevo": [None, None],
-        "cuota_proveedor_previa": [None, None],
-        "firma_pre_restriccion": [False, False],
-        "inicio_antes_de_firma": [False, None],
-        "flag_valor_no_confiable": [False, False],
-        "firma_fin_de_anio": [False, False],
-    })
+    df = pl.DataFrame(
+        {
+            "modalidad_no_competitiva": [True, True],
+            "valor_sobre_p90_pares": [True, None],
+            "valor_vs_pares_log10": [1.0, None],
+            "proveedor_nuevo": [None, None],
+            "cuota_proveedor_previa": [None, None],
+            "firma_pre_restriccion": [False, False],
+            "inicio_antes_de_firma": [False, None],
+            "flag_valor_no_confiable": [False, False],
+            "firma_fin_de_anio": [False, False],
+            "proveedor_tipo": ["persona_juridica", None],
+            "n_gemelos": [0, None],
+        }
+    )
     out = aplicar_reglas(df)
     assert out["score_reglas"].to_list() == [2, 0]
     assert out["razones"][0].to_list() == ["directa_valor_atipico", "valor_5x_pares"]
@@ -125,14 +194,18 @@ def test_reglas_nulls_no_activan_y_razones_explican_el_score():
 
 
 def test_etiquetas_excluyen_comentarios_positivos():
-    df = pl.DataFrame({
-        "id_contrato": ["a", "b"],
-        "dias_adicionados": [0, 60],
-        "duracion_pactada_dias": [100.0, 100.0],
-        "tipo_contrato": ["x", "x"],
-        "modalidad_grupo": ["m", "m"],
-    })
-    sanciones = pl.DataFrame({"id_contrato": ["a", "b"], "tipo": ["Comentarios positivos", "Multa"]})
+    df = pl.DataFrame(
+        {
+            "id_contrato": ["a", "b"],
+            "dias_adicionados": [0, 60],
+            "duracion_pactada_dias": [100.0, 100.0],
+            "tipo_contrato": ["x", "x"],
+            "modalidad_grupo": ["m", "m"],
+        }
+    )
+    sanciones = pl.DataFrame(
+        {"id_contrato": ["a", "b"], "tipo": ["Comentarios positivos", "Multa"]}
+    )
     out = etiquetas(df, sanciones)
     assert out["y_sancion"].to_list() == [False, True]
     assert out["y_prorroga"].to_list() == [False, True]
@@ -141,11 +214,13 @@ def test_etiquetas_excluyen_comentarios_positivos():
 
 def test_metricas_top_k_lift_estratificado():
     # 4 contratos; el ranking pone primero a los 2 positivos de un estrato con tasa 0.5.
-    ranked = pl.DataFrame({
-        "y_sancion": [True, False, False, False],
-        "y_prorroga": [True, True, False, False],
-        "tasa_estrato_prorroga": [0.5, 0.5, 0.5, 0.5],
-    })
+    ranked = pl.DataFrame(
+        {
+            "y_sancion": [True, False, False, False],
+            "y_prorroga": [True, True, False, False],
+            "tasa_estrato_prorroga": [0.5, 0.5, 0.5, 0.5],
+        }
+    )
     m = metricas_top_k(ranked, ks=(2,))[0]
     assert m["sancion_aciertos"] == 1 and m["sancion_esperados_azar"] == pytest.approx(0.5)
     assert m["prorroga_precision"] == 1.0
@@ -163,14 +238,43 @@ def test_seudonimo_determinista_y_dependiente_de_la_sal():
 
 
 def test_seudonimiza_solo_personas_naturales_y_exige_sal():
-    df = pl.DataFrame({
-        "documento_proveedor": ["123456", "900123456"],
-        "nombre_proveedor": ["JUAN PEREZ", "EMPRESA SAS"],
-        "proveedor_persona_natural": [True, False],
-    })
+    df = pl.DataFrame(
+        {
+            "documento_proveedor": ["123456", "900123456"],
+            "nombre_proveedor": ["JUAN PEREZ", "EMPRESA SAS"],
+            "proveedor_persona_natural": [True, False],
+        }
+    )
     out = seudonimizar_proveedores(df, "sal")
     assert out["nombre_proveedor"].to_list() == ["[persona natural]", "EMPRESA SAS"]
     assert out["documento_proveedor"][0].startswith("prov_")
     assert out["documento_proveedor"][1] == "900123456"
     with pytest.raises(SaltMissingError):
         seudonimizar_proveedores(df, None)
+
+
+def test_tramo_duracion_y_estrato():
+    df = pl.DataFrame(
+        {
+            "id_contrato": ["a", "b", "c", "d"],
+            "dias_adicionados": [20, 0, 0, None],
+            "duracion_pactada_dias": [26.0, 30.0, 200.0, None],
+            "tipo_contrato": ["x"] * 4,
+            "modalidad_grupo": ["m"] * 4,
+        }
+    )
+    out = etiquetas(
+        df,
+        pl.DataFrame(
+            {"id_contrato": [], "tipo": []}, schema={"id_contrato": pl.String, "tipo": pl.String}
+        ),
+    )
+    assert out["tramo_duracion"].to_list() == ["<=30", "<=30", ">180", "desconocida"]
+    # La tasa esperada compara solo contra contratos de duración similar.
+    assert out["tasa_estrato_prorroga"].to_list() == [0.5, 0.5, 0.0, 0.0]
+
+
+def test_diversificar_limita_por_entidad_y_conserva_orden():
+    ranked = pl.DataFrame({"codigo_entidad": ["A", "A", "B", "A", "C", "B"], "orden": range(6)})
+    out = diversificar(ranked, max_por_entidad=2)
+    assert out["orden"].to_list() == [0, 1, 2, 4, 5]

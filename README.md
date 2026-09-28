@@ -13,10 +13,10 @@ primero y **explica por qué**, a partir de datos abiertos.
 | Etapa | Estado |
 |---|---|
 | 0. Definición del problema | ✅ |
-| 1. Ingesta (API Socrata → Parquet) | ✅ 2.844.809 contratos 2023–2025 |
+| 1. Ingesta (API Socrata → Parquet) | ✅ 3.437.110 contratos, 2023 a jun-2026 |
 | 2. Limpieza, calidad de datos y EDA | ✅ |
 | 3. Señales de riesgo (features) y baseline de reglas | ✅ |
-| 4. Modelos (anomalías + supervisado sobre proxy) y evaluación | ⏳ |
+| 4. Modelos (anomalías + supervisado sobre proxy) y evaluación | ✅ |
 | 5. Explicabilidad, API, despliegue y monitoreo | ⏳ |
 
 ## Datos
@@ -140,7 +140,11 @@ modalidad, para no premiar simplemente la complejidad del contrato.
 | Más caros primero | 10.000 | **7** (0,7) | 13,2% | 3,88 | 1,22 |
 | **Reglas** | 10.000 | 1 (0,7) | 12,3% | 3,62 | **1,77** |
 
-Tabla completa: [`reports/evaluacion/baseline_reglas.md`](reports/evaluacion/baseline_reglas.md).
+Tabla completa: [`reports/evaluacion/baseline_reglas_v1.md`](reports/evaluacion/baseline_reglas_v1.md).
+
+> Estas cifras de la etapa 3 usan el estrato original (tipo × modalidad). En la etapa 4 el estrato
+> incluye además el tramo de duración y se incorporan las reglas v2; las cifras comparables están
+> en esa sección.
 
 **Lectura honesta:**
 - Las reglas superan al azar y al baseline ingenuo en prórrogas *una vez descontada la
@@ -151,7 +155,7 @@ Tabla completa: [`reports/evaluacion/baseline_reglas.md`](reports/evaluacion/bas
   inspiró en patrones que también se ven en 2025. La evaluación del modelo de la Etapa 4 usará
   un periodo no visto para confirmarlo.
 
-**Análisis de errores del top 50** ([muestra seudonimizada](reports/evaluacion/top50_reglas_2025.csv)):
+**Análisis de errores del top 50** ([muestra seudonimizada](reports/evaluacion/top50_reglas_v1_2025.csv)):
 - "Proveedor nuevo" se activa con consorcios y uniones temporales, que por diseño se crean para
   cada contrato.
 - Muchos contratos del top son convenios con otras entidades públicas, que tienen otro perfil de
@@ -160,6 +164,96 @@ Tabla completa: [`reports/evaluacion/baseline_reglas.md`](reports/evaluacion/bas
   contratos partidos para esquivar topes o de registros duplicados.
 
 Estos puntos alimentan la Etapa 4.
+
+## Etapa 4: modelos y evaluación
+
+### Diseño pre-registrado
+
+El diseño completo quedó escrito en el docstring de [`model.py`](src/riesgo_contratos/model.py)
+*antes* de ver resultados.
+
+| Partición | Periodo | Contratos | Uso |
+|---|---|---|---|
+| train | 2024 | 950.670 | entrenamiento (2023 solo aporta historia a las features) |
+| valid | 2025-S1 | 600.821 | early stopping y 4 configuraciones de hiperparámetros |
+| test | 2025-S2 | 450.036 | comparación de rankings y decisión de adopción |
+| holdout | 2026-S1 | 165.628 | confirmación; solo contratos con fin original ≤ 30-jun-2026, para limitar la censura de la etiqueta |
+
+Modelos comparados:
+- **`lgbm_prob`**: LightGBM que estima la probabilidad de una prórroga mayor al 50% con los datos
+  disponibles a la firma.
+- **`lgbm_exceso`**: esa probabilidad dividida entre la tasa esperada para su estrato; mide el
+  riesgo *por encima de lo normal* para ese tipo de contrato.
+- **Isolation Forest**: detección de anomalías sin etiqueta.
+- **Riesgo × materialidad**: combina el exceso de riesgo con el monto en juego.
+
+**Criterio de adopción:** un modelo reemplaza a las reglas solo si en test supera a las reglas v2
+en lift estratificado con K = 1.000 y 10.000, y no pierde contra "más caros primero" en sanciones
+con K = 10.000.
+
+### Dos hallazgos que corrigieron la metodología
+
+1. **El primer resultado era demasiado bueno:** 89,7% de precisión en el top 1.000. No había
+   fuga de información. El 92% de ese top eran 4 subredes de salud de Bogotá que firman
+   contratos muy cortos (mediana de 26 días) y los prorrogan de forma sistemática. La etiqueta
+   es *relativa a la duración*, y 30 días de prórroga sobre un contrato de 26 superan el 50%.
+   **Corrección:** el estrato del lift ahora incluye el tramo de duración. Con eso, el lift
+   estratificado de `lgbm_prob` cae de 5,76 a 2,93: el confusor era real.
+2. **Una lista de revisión dominada por pocas entidades no le sirve a un auditor.** Se mide
+   cuántas entidades distintas aparecen en el top-K y se agregan variantes `_div` con un tope de
+   contratos por entidad. El patrón repetido de una entidad se reporta una sola vez, a nivel
+   entidad.
+
+### Resultados
+
+| Periodo | Ranking | K | Entidades | Sanciones (azar) | Prórroga: precisión | Lift estratificado |
+|---|---|---|---|---|---|---|
+| test | Más caros primero | 1.000 | 301 | 0 (0,1) | 14,4% | 0,92 |
+| test | Reglas v2 | 1.000 | 358 | 0 (0,1) | 12,9% | 1,70 |
+| test | Isolation Forest | 1.000 | 229 | 0 (0,1) | 15,1% | 1,12 |
+| test | **LightGBM exceso** | 1.000 | 151 | 0 (0,1) | 28,7% | **9,96** |
+| test | LightGBM exceso, diversificado | 1.000 | 271 | 0 (0,1) | 27,1% | 7,73 |
+| test | Más caros primero | 10.000 | 1.170 | 2 (0,7) | 17,8% | 1,25 |
+| test | Reglas v2 | 10.000 | 1.156 | 0 (0,7) | 15,2% | 1,63 |
+| test | **LightGBM exceso** | 10.000 | 833 | 2 (0,7) | 21,3% | **4,61** |
+| **holdout** | Más caros primero | 1.000 | 411 | 0 (0,0) | 7,4% | 1,23 |
+| **holdout** | Reglas v2 | 1.000 | 340 | 0 (0,0) | 6,1% | 1,33 |
+| **holdout** | **LightGBM exceso** | 1.000 | 118 | 0 (0,0) | 7,7% | **2,57** |
+| **holdout** | LightGBM exceso, diversificado | 1.000 | 282 | 0 (0,0) | 11,4% | **3,36** |
+| **holdout** | Más caros primero | 10.000 | 1.512 | 1 (0,1) | 6,3% | 1,38 |
+| **holdout** | Reglas v2 | 10.000 | 1.051 | 1 (0,1) | 4,3% | 1,56 |
+| **holdout** | **LightGBM exceso** | 10.000 | 977 | 1 (0,1) | 6,4% | **2,09** |
+
+Tabla completa: [`reports/modelo/evaluacion.md`](reports/modelo/evaluacion.md). Clasificación
+(`lgbm_prob`): ROC-AUC 0,83 (valid), 0,89 (test) y 0,75 (holdout).
+
+**Decisión:** se adopta `lgbm_exceso` según el criterio pre-registrado. En el holdout, un periodo
+nunca mirado, **mantiene la ventaja** sobre las reglas y sobre "más caros primero" con ambos K. La
+lista operativa publicada es su versión diversificada:
+[muestra top-50](reports/modelo/top50_lgbm_exceso_div_test.csv), con máximo 5 contratos por entidad
+y razones SHAP por contrato.
+
+![SHAP](reports/modelo/shap_global.png)
+
+**Lectura honesta y limitaciones:**
+- **El holdout es una prueba de estrés.** Desde el 31-ene-2026 la Ley de Garantías prohibió la
+  contratación directa. Enero de 2026 tuvo **498.828 contratos** (3,3 veces enero de 2025) y
+  febrero–junio solo entre 16 y 22 mil al mes. El rendimiento cae (lift de 9,96 a 2,57), pero
+  la ventaja se mantiene bajo un cambio de régimen.
+- **Las sanciones no permiten concluir nada:** hay entre 0 y 2 aciertos en cualquier ranking.
+  La condición de sanciones del criterio es estadísticamente débil y así se reporta.
+- **El modelo aprende en parte prácticas de contexto.** Departamento y sector están entre las 5
+  variables SHAP más importantes. Eso es útil para priorizar, pero una "razón" como
+  "Departamento" no es accionable para un auditor.
+- **El Isolation Forest no aporta** (lift estratificado ≈ 1): las anomalías multivariadas
+  genéricas no coinciden con las prórrogas.
+- **Las features históricas son acumuladas desde 2023** y crecen con el tiempo, lo que es una
+  fuente de drift. Hay que vigilarlo en producción.
+- **La GPU no se usó a propósito:** con árboles sobre ~1 M de filas tabulares la CPU basta
+  (~5 min en total), y usarla solo habría agregado complejidad.
+
+Los experimentos quedan registrados en MLflow (`mlflow.db`, local): parámetros, métricas por
+periodo y ranking, modelo y reportes.
 
 ## Arquitectura del pipeline
 
@@ -195,6 +289,8 @@ python -m riesgo_contratos.quality
 python -m riesgo_contratos.eda
 python -m riesgo_contratos.features
 python -m riesgo_contratos.evaluation   # requiere RC_PSEUDO_SALT en .env para publicar el top-50
+python -m riesgo_contratos.model        # ~6 min; registra el experimento en MLflow
+mlflow ui --backend-store-uri sqlite:///mlflow.db   # opcional: explorar experimentos
 
 pytest
 ruff check src tests
@@ -215,6 +311,7 @@ src/riesgo_contratos/
   rules.py             baseline de reglas explicables
   evaluation.py        evaluación temporal contra etiquetas débiles y baselines ingenuos
   privacy.py           seudonimización HMAC de personas naturales en salidas publicables
+  model.py             LightGBM + Isolation Forest, SHAP, criterio de adopción, MLflow
 tests/                 tests unitarios (sin red)
 reports/               salidas versionadas (calidad, EDA)
 ```

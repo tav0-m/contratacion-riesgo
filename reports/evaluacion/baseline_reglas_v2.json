@@ -1,0 +1,170 @@
+{
+  "contratos_evaluados": 1050857,
+  "positivos": {
+    "y_sancion": 69,
+    "y_prorroga": 35732,
+    "tasa_y_prorroga": 0.034002723491397976
+  },
+  "rankings": {
+    "aleatorio": [
+      {
+        "k": 100,
+        "entidades_distintas": 84,
+        "sancion_aciertos": 0,
+        "sancion_esperados_azar": 0.006566069408111666,
+        "prorroga_precision": 0.03,
+        "prorroga_lift": 0.8822822679950744,
+        "prorroga_lift_estratificado": 0.9968109273458792
+      },
+      {
+        "k": 1000,
+        "entidades_distintas": 574,
+        "sancion_aciertos": 0,
+        "sancion_esperados_azar": 0.06566069408111666,
+        "prorroga_precision": 0.034,
+        "prorroga_lift": 0.999919903727751,
+        "prorroga_lift_estratificado": 0.9673713154858221
+      },
+      {
+        "k": 10000,
+        "entidades_distintas": 1655,
+        "sancion_aciertos": 1,
+        "sancion_esperados_azar": 0.6566069408111666,
+        "prorroga_precision": 0.0332,
+        "prorroga_lift": 0.9763923765812156,
+        "prorroga_lift_estratificado": 0.9999575805340146
+      }
+    ],
+    "valor_descendente": [
+      {
+        "k": 100,
+        "entidades_distintas": 61,
+        "sancion_aciertos": 0,
+        "sancion_esperados_azar": 0.006566069408111666,
+        "prorroga_precision": 0.03,
+        "prorroga_lift": 0.8822822679950744,
+        "prorroga_lift_estratificado": 0.2844450120541876
+      },
+      {
+        "k": 1000,
+        "entidades_distintas": 262,
+        "sancion_aciertos": 0,
+        "sancion_esperados_azar": 0.06566069408111666,
+        "prorroga_precision": 0.096,
+        "prorroga_lift": 2.823303257584238,
+        "prorroga_lift_estratificado": 0.8449027596037904
+      },
+      {
+        "k": 10000,
+        "entidades_distintas": 1047,
+        "sancion_aciertos": 7,
+        "sancion_esperados_azar": 0.6566069408111666,
+        "prorroga_precision": 0.1318,
+        "prorroga_lift": 3.8761600973916934,
+        "prorroga_lift_estratificado": 1.2700656183784071
+      }
+    ],
+    "reglas": [
+      {
+        "k": 100,
+        "entidades_distintas": 62,
+        "sancion_aciertos": 0,
+        "sancion_esperados_azar": 0.006566069408111666,
+        "prorroga_precision": 0.14,
+        "prorroga_lift": 4.117317250643681,
+        "prorroga_lift_estratificado": 2.023857760004755
+      },
+      {
+        "k": 1000,
+        "entidades_distintas": 331,
+        "sancion_aciertos": 1,
+        "sancion_esperados_azar": 0.06566069408111666,
+        "prorroga_precision": 0.107,
+        "prorroga_lift": 3.1468067558490986,
+        "prorroga_lift_estratificado": 1.8574202980924592
+      },
+      {
+        "k": 10000,
+        "entidades_distintas": 1035,
+        "sancion_aciertos": 2,
+        "sancion_esperados_azar": 0.6566069408111666,
+        "prorroga_precision": 0.1078,
+        "prorroga_lift": 3.170334282995634,
+        "prorroga_lift_estratificado": 1.9647196300155116
+      }
+    ]
+  },
+  "reglas": {
+    "directa_valor_atipico": {
+      "tasa": 0.12698302433156938,
+      "prorroga_tasa_si_activa": 0.044124369571570954,
+      "sanciones_si_activa": 6
+    },
+    "valor_5x_pares": {
+      "tasa": 0.06687874753653447,
+      "prorroga_tasa_si_activa": 0.07485771200910643,
+      "sanciones_si_activa": 10
+    },
+    "proveedor_nuevo_valor_alto": {
+      "tasa": 0.011738990176589203,
+      "prorroga_tasa_si_activa": 0.058365758754863814,
+      "sanciones_si_activa": 2
+    },
+    "proveedor_dominante": {
+      "tasa": 0.00032259384483331223,
+      "prorroga_tasa_si_activa": 0.0471976401179941,
+      "sanciones_si_activa": 0
+    },
+    "firma_pre_restriccion_electoral": {
+      "tasa": 0.05533198142087839,
+      "prorroga_tasa_si_activa": 0.07025418773432394,
+      "sanciones_si_activa": 1
+    },
+    "inicio_antes_de_firma": {
+      "tasa": 0.00028072325730332483,
+      "prorroga_tasa_si_activa": 0.0,
+      "sanciones_si_activa": 0
+    },
+    "valor_no_confiable": {
+      "tasa": 0.000749864158491593,
+      "prorroga_tasa_si_activa": 0.14086294416243655,
+      "sanciones_si_activa": 0
+    },
+    "directa_fin_de_anio": {
+      "tasa": 0.01499347675278368,
+      "prorroga_tasa_si_activa": 0.07032241685707032,
+      "sanciones_si_activa": 0
+    },
+    "contrato_gemelo": {
+      "tasa": 0.0016491301861242776,
+      "prorroga_tasa_si_activa": 0.025966532025389497,
+      "sanciones_si_activa": 0
+    }
+  },
+  "distribucion_score": [
+    {
+      "score_reglas": 0,
+      "count": 828464
+    },
+    {
+      "score_reglas": 1,
+      "count": 159360
+    },
+    {
+      "score_reglas": 2,
+      "count": 55666
+    },
+    {
+      "score_reglas": 3,
+      "count": 7054
+    },
+    {
+      "score_reglas": 4,
+      "count": 305
+    },
+    {
+      "score_reglas": 5,
+      "count": 8
+    }
+  ]
+}

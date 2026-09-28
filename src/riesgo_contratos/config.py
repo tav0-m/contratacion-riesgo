@@ -27,6 +27,9 @@ class Settings(BaseSettings):
     # historia; las estadísticas de pares se ajustan solo hasta train_end; se evalúa después.
     warmup_end: date = date(2023, 12, 31)
     train_end: date = date(2024, 12, 31)
+    valid_end: date = date(2025, 6, 30)  # early stopping y selección de hiperparámetros
+    test_end: date = date(2025, 12, 31)  # comparación de modelos
+    holdout_end: date = date(2026, 6, 30)  # confirmación final, periodo nunca mirado
 
     # Sal secreta para seudonimizar proveedores en salidas publicables (nunca se versiona).
     pseudo_salt: str | None = None

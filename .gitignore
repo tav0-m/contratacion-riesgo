@@ -7,3 +7,6 @@ __pycache__/
 data/
 mlruns/
 *.tmp
+mlflow.db
+mlartifacts/
+models/

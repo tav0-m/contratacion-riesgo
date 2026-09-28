@@ -3,6 +3,13 @@
 Cada regla es binaria y tiene una explicación legible. La puntuación es el número de reglas que
 se activan; así cada contrato priorizado trae sus razones. Un null (dato insuficiente) nunca
 activa una regla.
+
+v2 (tras el análisis de errores del top-50 de v1 sobre 2025; por eso v2 solo se valida de forma
+limpia en el holdout 2026):
+- "proveedor nuevo" ya no aplica a consorcios/uniones temporales (se crean para cada contrato)
+  ni a entidades públicas.
+- "directa con valor atípico" excluye convenios con entidades públicas.
+- nueva regla: contratos gemelos (misma entidad, proveedor, valor y día).
 """
 
 from __future__ import annotations
@@ -20,11 +27,15 @@ class Regla:
     condicion: pl.Expr
 
 
+REGLAS_VERSION = "v2"
+
+_NO_PUBLICA = pl.col("proveedor_tipo") != "entidad_publica"
+
 REGLAS: tuple[Regla, ...] = (
     Regla(
         "directa_valor_atipico",
         "Contratación sin competencia con valor por encima del p90 de contratos similares",
-        pl.col("modalidad_no_competitiva") & pl.col("valor_sobre_p90_pares"),
+        pl.col("modalidad_no_competitiva") & pl.col("valor_sobre_p90_pares") & _NO_PUBLICA,
     ),
     Regla(
         "valor_5x_pares",
@@ -34,7 +45,9 @@ REGLAS: tuple[Regla, ...] = (
     Regla(
         "proveedor_nuevo_valor_alto",
         "Proveedor sin contratos previos en SECOP II que gana un contrato sobre el p90 de sus pares",
-        pl.col("proveedor_nuevo") & pl.col("valor_sobre_p90_pares"),
+        pl.col("proveedor_nuevo")
+        & pl.col("valor_sobre_p90_pares")
+        & pl.col("proveedor_tipo").is_in(["persona_juridica", "persona_natural"]),
     ),
     Regla(
         "proveedor_dominante",
@@ -60,6 +73,12 @@ REGLAS: tuple[Regla, ...] = (
         "directa_fin_de_anio",
         "Contratación sin competencia firmada en la segunda quincena de diciembre",
         pl.col("modalidad_no_competitiva") & pl.col("firma_fin_de_anio"),
+    ),
+    Regla(
+        "contrato_gemelo",
+        "Hay otro contrato idéntico (misma entidad, proveedor, valor y día): posible "
+        "fraccionamiento o registro duplicado",
+        pl.col("n_gemelos") >= 1,
     ),
 )
 

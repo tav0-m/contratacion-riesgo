@@ -85,13 +85,47 @@ def dias_a_restriccion(fecha: pl.Expr, territorial: pl.Expr, directa: pl.Expr) -
     return pl.min_horizontal(candidates)
 
 
+def nit9(expr: pl.Expr) -> pl.Expr:
+    """NIT sin dígito de verificación ni separadores, para cruzar proveedores con entidades."""
+    return expr.str.replace_all(r"\D", "").str.slice(0, 9)
+
+
+def proveedor_tipo(nits_entidades: pl.Series) -> pl.Expr:
+    """persona_natural | entidad_publica | consorcio_ut | persona_juridica.
+
+    Entidad pública: su NIT aparece como entidad compradora en SECOP II, o el contrato es un
+    convenio interadministrativo (la contraparte es pública por definición).
+    """
+    nombre = pl.col("nombre_proveedor").str.to_lowercase()
+    return (
+        pl.when(pl.col("proveedor_persona_natural")).then(pl.lit("persona_natural"))
+        .when(
+            nit9(pl.col("documento_proveedor")).is_in(nits_entidades.implode())
+            | pl.col("es_interadministrativo")
+        ).then(pl.lit("entidad_publica"))
+        .when(nombre.str.contains(r"consorcio|uni[oó]n\s+temporal")).then(pl.lit("consorcio_ut"))
+        .otherwise(pl.lit("persona_juridica"))
+    )
+
+
 def build_features(staging: pl.DataFrame, warmup_end: date, train_end: date) -> pl.DataFrame:
+    nits_entidades = staging.select(nit9(pl.col("nit_entidad")).unique()).to_series()
     df = staging.with_columns(
         valid_provider(pl.col("documento_proveedor")).alias("proveedor_id"),
         pl.when(~pl.col("flag_valor_no_confiable") & (pl.col("valor_contrato") > 0))
         .then(pl.col("valor_contrato"))
         .alias("valor_fiable"),
-    ).with_columns(pl.col("valor_fiable").log10().alias("log_valor"))
+        proveedor_tipo(nits_entidades).alias("proveedor_tipo"),
+    ).with_columns(
+        pl.col("valor_fiable").log10().alias("log_valor"),
+        # Otros contratos idénticos (entidad, proveedor, valor, día). Se conocen al cierre del
+        # día de firma, así que no es información futura.
+        (pl.len().over("codigo_entidad", "proveedor_id", "valor_contrato", "fecha_firma") - 1)
+        .alias("n_gemelos"),
+    ).with_columns(
+        pl.when(pl.col("proveedor_id").is_null()).then(0).otherwise(pl.col("n_gemelos"))
+        .alias("n_gemelos")
+    )
     lf = df.lazy()
 
     entidad = prior_cumulative(

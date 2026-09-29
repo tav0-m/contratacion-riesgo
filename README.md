@@ -17,7 +17,7 @@ primero y **explica por qué**, a partir de datos abiertos.
 | 2. Limpieza, calidad de datos y EDA | ✅ |
 | 3. Señales de riesgo (features) y baseline de reglas | ✅ |
 | 4. Modelos (anomalías + supervisado sobre proxy) y evaluación | ✅ |
-| 5. Explicabilidad, API, despliegue y monitoreo | ⏳ |
+| 5. Explicabilidad, API, despliegue y monitoreo | ✅ |
 
 ## Datos
 
@@ -255,43 +255,94 @@ y razones SHAP por contrato.
 Los experimentos quedan registrados en MLflow (`mlflow.db`, local): parámetros, métricas por
 periodo y ranking, modelo y reportes.
 
-## Arquitectura del pipeline
+## Etapa 5: producción
+
+### Arquitectura
+
+**Scoring por lotes y API de solo lectura, no scoring en tiempo real.** Las features necesitan
+toda la historia de la entidad y el proveedor. Los contratos ya están firmados cuando se evalúan
+y la revisión es diaria, así que un feature store en línea no aportaría valor.
 
 ```
-API Socrata ──ingest──▶ data/raw (Parquet por mes, texto)
-                              │
-                           clean ──▶ data/staging/contratos.parquet (tipado, dedup, flags)
-                              │
-                 quality ◀────┤────▶ eda ──▶ reports/eda (métricas + gráficos)
-       (reports/calidad_staging.json)
+                ┌──────────────── pipeline.py (corta ante el primer fallo) ────────────────┐
+API Socrata ─▶ ingest ─▶ clean ─▶ quality ─▶ features ─▶ evaluation ─▶ [model] ─▶ score ─▶ entidades ─▶ monitoring
+                          │          │ error = stop                       │         │           │            │
+                     data/staging    │                           models/ + MLflow    │           │     reports/monitoreo
+                                     ▼                                               ▼           ▼
+                       reports/calidad_staging.json          data/serving/ (seudonimizado, con versión de modelo)
+                                                                             │
+                                                              API FastAPI (Docker, solo lectura)
 ```
 
-Decisiones de diseño:
+| Componente | Qué hace | Detalle |
+|---|---|---|
+| [`score.py`](src/riesgo_contratos/score.py) | Puntúa 2,6 M de contratos y genera la tabla de consulta | ~2 min. Razones SHAP solo para el 5% de mayor riesgo: TreeSHAP es ~80 veces más caro que predecir, y calcularlo para todo tomaba 32 min. |
+| [`api.py`](src/riesgo_contratos/api.py) | `/health`, `/modelo`, `/contratos/{id}`, `/ranking`, `/entidades/{codigo}` | Solo lectura, sin cédulas en memoria, aviso en cada respuesta, clave opcional `X-API-Key` y `k ≤ 1.000`. Con datos reales: ~1 GB de RAM, `/ranking` en 0,3 s. |
+| [`entidades.py`](src/riesgo_contratos/entidades.py) | Reporte retrospectivo por entidad | Prórrogas observadas frente a esperadas en el mismo año y estrato. Marca solo si la cota inferior del IC 95% de Poisson supera 2 y hay al menos 30 prórrogas. |
+| [`monitoring.py`](src/riesgo_contratos/monitoring.py) | PSI mensual de features y score | Referencia estacional (mismo mes de 2024) y runbook de alertas. |
+| [`pipeline.py`](src/riesgo_contratos/pipeline.py) | Orquestación | `--ingesta YYYY-MM YYYY-MM` y `--reentrenar`. |
+| [`Dockerfile`](Dockerfile) | Imagen de la API | Multi-stage, usuario no root, healthcheck. Solo instala el extra `[api]`, sin LightGBM, sklearn ni MLflow; un test verifica que la API importa sin ellos. |
+| [`ci.yml`](.github/workflows/ci.yml) | CI | Lint y tests en Python 3.11 y 3.13, más construcción de la imagen Docker. |
+| [`MODEL_CARD.md`](MODEL_CARD.md) | Tarjeta del modelo | Uso previsto, límites, riesgos éticos y operación. |
+
+### Monitoreo: la primera versión estaba mal diseñada
+
+La primera versión marcaba alerta en los 18 meses. Una alerta que siempre suena no sirve. Las
+causas eran tres:
+1. Comparaba cada mes contra el año completo, y la contratación es muy estacional. Ahora se
+   compara contra el mismo mes de 2024.
+2. `mes_firma` y los acumulados históricos cambian *por construcción*. Se siguen reportando,
+   pero no disparan alertas.
+3. `dias_a_restriccion` resultó ser un **defecto del modelo v1**: mide la distancia a fechas fijas
+   y funciona como índice de tiempo. No se reentrenó para corregirlo porque el holdout ya se usó.
+   Queda documentado como corrección para v2, que deberá validarse con un holdout nuevo.
+
+Con esas correcciones, **2025 aparece estable y desde enero de 2026 hay alerta generalizada**,
+que coincide con la Ley de Garantías. El monitoreo habría detectado el cambio de régimen en el
+primer mes.
+
+![Drift](reports/monitoreo/psi_heatmap.png)
+
+### Reporte por entidad
+
+Hay **71 entidades con prórroga sistemática** ([lista](reports/entidades/prorroga_sistematica.csv)).
+Las primeras prorrogan entre 8 y 12 veces más de lo esperado para sus tipos de contrato. Hay un
+patrón geográfico: 30 están en Bogotá (sobre todo alcaldías locales) y 12 en el Valle (sobre todo
+dependencias de Cali). Eso sugiere prácticas o directrices regionales, que conviene revisar como
+tales y no contrato por contrato.
+
+## Decisiones de diseño de datos
+
 - **Raw en texto, tipado en staging:** se puede corregir la limpieza sin volver a descargar.
 - **Marcar, no borrar (`flag_*`):** qué excluir es una decisión de modelado explícita.
-- **Checks de calidad con severidad:** los `error` bloquean el pipeline; los `warn` se vigilan.
-- **Polars + Parquet:** 2,8 M de filas se limpian en ~18 s con 16 GB de RAM.
+- **Checks de calidad con severidad:** los `error` detienen el pipeline; los `warn` se vigilan.
+- **Polars + Parquet:** 3,4 M de filas se limpian en ~25 s con 16 GB de RAM.
 
 ## Cómo ejecutarlo
 
-Requisitos: Python 3.11+ y ~1 GB libre de disco.
+Requisitos: Python 3.11+ y ~2 GB libres de disco.
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-pip install -e ".[dev]"
-copy .env.example .env        # opcional: token de Socrata
+pip install -e ".[pipeline,api,dev]"
+copy .env.example .env        # define RC_PSEUDO_SALT (obligatoria para publicar) y, opcional, RC_API_KEY
 
-python -m riesgo_contratos.ingest --desde 2023-01 --hasta 2025-12   # ~50 min la primera vez
-python -m riesgo_contratos.ingest_sanciones
-python -m riesgo_contratos.clean
-python -m riesgo_contratos.quality
-python -m riesgo_contratos.eda
-python -m riesgo_contratos.features
-python -m riesgo_contratos.evaluation   # requiere RC_PSEUDO_SALT en .env para publicar el top-50
-python -m riesgo_contratos.model        # ~6 min; registra el experimento en MLflow
-mlflow ui --backend-store-uri sqlite:///mlflow.db   # opcional: explorar experimentos
+# Primera vez: descarga completa (~1 h), reentrenamiento y todo lo demás
+python -m riesgo_contratos.pipeline --ingesta 2023-01 2026-06 --reentrenar
+python -m riesgo_contratos.eda                       # opcional: análisis exploratorio
 
+# Actualización mensual (sin reentrenar)
+python -m riesgo_contratos.pipeline --ingesta 2026-07 2026-07
+
+# API local
+uvicorn riesgo_contratos.api:app --port 8000         # docs en http://127.0.0.1:8000/docs
+
+# Docker (la tabla de consulta se monta en solo lectura)
+docker build -t riesgo-contratos-api .
+docker run --rm -p 8000:8000 -v "${PWD}/data/serving:/data/serving:ro" riesgo-contratos-api
+
+mlflow ui --backend-store-uri sqlite:///mlflow.db    # explorar experimentos
 pytest
 ruff check src tests
 ```
@@ -302,6 +353,7 @@ ruff check src tests
 src/riesgo_contratos/
   config.py            configuración (variables de entorno RC_*)
   normativa.py         SMMLV, topes legales y ventanas electorales, con fuentes
+  storage.py           escritura atómica (sin dependencias pesadas)
   ingest.py            descarga de contratos a Parquet crudo
   ingest_sanciones.py  descarga de multas y sanciones
   clean.py             capa staging: tipado, normalización, deduplicación, flags
@@ -312,6 +364,12 @@ src/riesgo_contratos/
   evaluation.py        evaluación temporal contra etiquetas débiles y baselines ingenuos
   privacy.py           seudonimización HMAC de personas naturales en salidas publicables
   model.py             LightGBM + Isolation Forest, SHAP, criterio de adopción, MLflow
-tests/                 tests unitarios (sin red)
-reports/               salidas versionadas (calidad, EDA)
+  artifacts.py         guardado y carga coherente de modelo, categorías y tasas
+  score.py             scoring por lotes -> tabla de consulta seudonimizada
+  entidades.py         reporte retrospectivo por entidad
+  monitoring.py        drift (PSI) con referencia estacional y runbook
+  api.py               API FastAPI de solo lectura
+  pipeline.py          orquestación con corte ante fallos
+tests/                 64 tests con datos sintéticos (sin red ni secretos)
+reports/               salidas versionadas (calidad, EDA, evaluación, modelo, entidades, monitoreo)
 ```

@@ -29,6 +29,7 @@ from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
 from .config import Settings
+from .storage import write_atomic
 
 logger = logging.getLogger(__name__)
 
@@ -173,13 +174,6 @@ def to_frame(rows: list[dict[str, str | None]], ingested_at: datetime) -> pl.Dat
 
 def partition_path(raw_dir: Path, month_start: date) -> Path:
     return raw_dir / f"anio={month_start.year}" / f"mes={month_start.month:02d}.parquet"
-
-
-def write_atomic(df: pl.DataFrame, path: Path) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix(".parquet.tmp")
-    df.write_parquet(tmp, compression="zstd")
-    tmp.replace(path)
 
 
 def ingest(settings: Settings, start: date, end: date, *, force: bool = False) -> int:

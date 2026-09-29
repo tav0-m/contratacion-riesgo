@@ -33,6 +33,7 @@ import json
 import logging
 import sys
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from pathlib import Path
 
 import lightgbm as lgb
@@ -46,6 +47,7 @@ import polars as pl
 from sklearn.ensemble import IsolationForest
 from sklearn.metrics import average_precision_score, roc_auc_score
 
+from .artifacts import Metadata, ModelArtifacts
 from .config import Settings
 from .eda import SERIES_1, SURFACE, TEXT_SECONDARY, miles, setup_style, title
 from .evaluation import ESTRATO, diversificar, etiquetas, metricas_top_k
@@ -446,9 +448,22 @@ def main() -> int:
         (out_dir / "evaluacion.md").write_text(tabla + "\n", encoding="utf-8")
 
         models_dir = Path("models")
-        models_dir.mkdir(exist_ok=True)
-        booster.save_model(models_dir / "lgbm_prorroga.txt", num_iteration=booster.best_iteration)
-        mlflow.log_artifact(str(models_dir / "lgbm_prorroga.txt"))
+        run_id = mlflow.active_run().info.run_id
+        ModelArtifacts(
+            booster=booster,
+            metadata=Metadata(
+                version=run_id[:8],
+                entrenado_en=datetime.now(UTC).isoformat(timespec="seconds"),
+                features=FEATURES,
+                categorias=categorias,
+                tasa_global=global_rate,
+                reglas_version=REGLAS_VERSION,
+                train_end=str(settings.train_end),
+                metricas={"clasificacion": clasif, "decision_test": decisiones},
+            ),
+            tasas=tasas,
+        ).save(models_dir)
+        mlflow.log_artifacts(str(models_dir), artifact_path="modelo")
         mlflow.log_artifacts(str(out_dir), artifact_path="reportes")
 
         adoptado = next((c for c, d in decisiones.items() if d["adoptado"]), None)

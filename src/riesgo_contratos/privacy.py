@@ -34,8 +34,13 @@ def seudonimizar_proveedores(df: pl.DataFrame, salt: str | None) -> pl.DataFrame
         raise SaltMissingError(
             "Define RC_PSEUDO_SALT en .env (valor aleatorio largo) antes de publicar resultados."
         )
-    seudo = pl.col("documento_proveedor").map_elements(
-        lambda d: pseudonimo(d, salt), return_dtype=pl.String
+    # Un HMAC por documento único (no por fila): escala a millones de contratos.
+    docs = (
+        df.filter(pl.col("proveedor_persona_natural"))["documento_proveedor"]
+        .drop_nulls().unique().to_list()
+    )
+    seudo = pl.col("documento_proveedor").replace_strict(
+        {d: pseudonimo(d, salt) for d in docs}, default=None, return_dtype=pl.String
     )
     natural = pl.col("proveedor_persona_natural")
     return df.with_columns(

@@ -1,0 +1,250 @@
+[
+  {
+    "periodo": "2025-01",
+    "psi_score": 0.26910949050061317,
+    "features_en_alerta": [],
+    "drift_estructural": [
+      "dias_a_restriccion",
+      "ent_prev_n",
+      "par_prev_n",
+      "prov_prev_n"
+    ],
+    "alerta": true
+  },
+  {
+    "periodo": "2025-02",
+    "psi_score": 0.22625709426509152,
+    "features_en_alerta": [],
+    "drift_estructural": [
+      "dias_a_restriccion",
+      "par_prev_n",
+      "prov_prev_n"
+    ],
+    "alerta": false
+  },
+  {
+    "periodo": "2025-03",
+    "psi_score": 0.10764310426386865,
+    "features_en_alerta": [],
+    "drift_estructural": [
+      "dias_a_restriccion",
+      "prov_prev_n"
+    ],
+    "alerta": false
+  },
+  {
+    "periodo": "2025-04",
+    "psi_score": 0.1336563418299647,
+    "features_en_alerta": [],
+    "drift_estructural": [
+      "dias_a_restriccion"
+    ],
+    "alerta": false
+  },
+  {
+    "periodo": "2025-05",
+    "psi_score": 0.09667092875011941,
+    "features_en_alerta": [],
+    "drift_estructural": [
+      "dias_a_restriccion"
+    ],
+    "alerta": false
+  },
+  {
+    "periodo": "2025-06",
+    "psi_score": 0.052544207305797334,
+    "features_en_alerta": [],
+    "drift_estructural": [
+      "dias_a_restriccion"
+    ],
+    "alerta": false
+  },
+  {
+    "periodo": "2025-07",
+    "psi_score": 0.13931304914366063,
+    "features_en_alerta": [],
+    "drift_estructural": [
+      "dias_a_restriccion"
+    ],
+    "alerta": false
+  },
+  {
+    "periodo": "2025-08",
+    "psi_score": 0.09287812797190827,
+    "features_en_alerta": [],
+    "drift_estructural": [
+      "dias_a_restriccion",
+      "prov_prev_n"
+    ],
+    "alerta": false
+  },
+  {
+    "periodo": "2025-09",
+    "psi_score": 0.17762673035512141,
+    "features_en_alerta": [],
+    "drift_estructural": [
+      "dias_a_restriccion",
+      "par_prev_n",
+      "prov_prev_n"
+    ],
+    "alerta": false
+  },
+  {
+    "periodo": "2025-10",
+    "psi_score": 0.11262730259538421,
+    "features_en_alerta": [],
+    "drift_estructural": [
+      "dias_a_restriccion"
+    ],
+    "alerta": false
+  },
+  {
+    "periodo": "2025-11",
+    "psi_score": 0.0499310281674546,
+    "features_en_alerta": [],
+    "drift_estructural": [
+      "dias_a_restriccion"
+    ],
+    "alerta": false
+  },
+  {
+    "periodo": "2025-12",
+    "psi_score": 0.048431025134307984,
+    "features_en_alerta": [
+      "duracion_pactada_dias"
+    ],
+    "drift_estructural": [
+      "dias_a_restriccion"
+    ],
+    "alerta": false
+  },
+  {
+    "periodo": "2026-01",
+    "psi_score": 0.5871804895491293,
+    "features_en_alerta": [
+      "dias_firma_a_inicio",
+      "duracion_pactada_dias",
+      "sector"
+    ],
+    "drift_estructural": [
+      "dias_a_restriccion",
+      "ent_prev_n",
+      "par_prev_n",
+      "prov_prev_n"
+    ],
+    "alerta": true
+  },
+  {
+    "periodo": "2026-02",
+    "psi_score": 1.2812360215213323,
+    "features_en_alerta": [
+      "departamento",
+      "destino_gasto",
+      "dias_firma_a_inicio",
+      "duracion_pactada_dias",
+      "ent_tasa_directa_previa",
+      "modalidad_grupo",
+      "modalidad_no_competitiva",
+      "sector",
+      "tipo_contrato",
+      "unspsc_segmento"
+    ],
+    "drift_estructural": [
+      "dias_a_restriccion",
+      "ent_prev_n",
+      "par_prev_n",
+      "prov_prev_n"
+    ],
+    "alerta": true
+  },
+  {
+    "periodo": "2026-03",
+    "psi_score": 1.0669259610347783,
+    "features_en_alerta": [
+      "cuota_proveedor_previa",
+      "departamento",
+      "destino_gasto",
+      "ent_tasa_directa_previa",
+      "es_pyme",
+      "modalidad_grupo",
+      "modalidad_no_competitiva",
+      "proveedor_tipo",
+      "sector",
+      "tipo_contrato",
+      "unspsc_segmento"
+    ],
+    "drift_estructural": [
+      "dias_a_restriccion",
+      "par_prev_n",
+      "prov_prev_n"
+    ],
+    "alerta": true
+  },
+  {
+    "periodo": "2026-04",
+    "psi_score": 1.1626218129352135,
+    "features_en_alerta": [
+      "cuota_proveedor_previa",
+      "departamento",
+      "destino_gasto",
+      "duracion_pactada_dias",
+      "ent_tasa_directa_previa",
+      "es_pyme",
+      "modalidad_grupo",
+      "modalidad_no_competitiva",
+      "proveedor_tipo",
+      "sector",
+      "tipo_contrato",
+      "unspsc_segmento"
+    ],
+    "drift_estructural": [
+      "dias_a_restriccion",
+      "par_prev_n",
+      "prov_prev_n"
+    ],
+    "alerta": true
+  },
+  {
+    "periodo": "2026-05",
+    "psi_score": 1.0450657549873017,
+    "features_en_alerta": [
+      "cuota_proveedor_previa",
+      "departamento",
+      "destino_gasto",
+      "ent_tasa_directa_previa",
+      "es_pyme",
+      "modalidad_grupo",
+      "modalidad_no_competitiva",
+      "proveedor_tipo",
+      "sector",
+      "tipo_contrato",
+      "unspsc_segmento"
+    ],
+    "drift_estructural": [
+      "dias_a_restriccion",
+      "par_prev_n",
+      "prov_prev_n"
+    ],
+    "alerta": true
+  },
+  {
+    "periodo": "2026-06",
+    "psi_score": 0.5471249588050267,
+    "features_en_alerta": [
+      "departamento",
+      "ent_tasa_directa_previa",
+      "modalidad_grupo",
+      "modalidad_no_competitiva",
+      "proveedor_tipo",
+      "sector",
+      "tipo_contrato",
+      "unspsc_segmento"
+    ],
+    "drift_estructural": [
+      "dias_a_restriccion",
+      "par_prev_n",
+      "prov_prev_n"
+    ],
+    "alerta": true
+  }
+]

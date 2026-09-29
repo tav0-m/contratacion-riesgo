@@ -20,8 +20,8 @@ from datetime import date
 import polars as pl
 
 from .config import Settings
-from .ingest import write_atomic
 from .normativa import RESTRICCIONES_ELECTORALES
+from .storage import write_atomic
 
 logger = logging.getLogger(__name__)
 

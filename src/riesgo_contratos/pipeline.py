@@ -1,0 +1,62 @@
+"""Orquestador del pipeline completo, con corte ante el primer paso fallido.
+
+Pasos en orden: [ingesta] -> clean -> quality -> features -> evaluation -> [model] -> score ->
+entidades -> monitoring. Un check de calidad con severidad "error" detiene todo lo posterior.
+
+Uso:
+    python -m riesgo_contratos.pipeline                      # sin ingesta ni reentrenamiento
+    python -m riesgo_contratos.pipeline --ingesta 2026-07 2026-08 --reentrenar
+"""
+
+from __future__ import annotations
+
+import argparse
+import importlib
+import logging
+import sys
+import time
+
+logger = logging.getLogger("riesgo_contratos.pipeline")
+
+PASOS_BASE = ["clean", "quality", "features", "evaluation"]
+PASOS_SERVICIO = ["score", "entidades", "monitoring"]
+
+
+def ejecutar(paso: str, argv: list[str] | None = None) -> int:
+    modulo = importlib.import_module(f"riesgo_contratos.{paso}")
+    inicio = time.perf_counter()
+    codigo = modulo.main(argv) if argv is not None else modulo.main()
+    logger.info("paso=%s codigo=%s duracion=%.1fs", paso, codigo, time.perf_counter() - inicio)
+    return codigo
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Pipeline de riesgo en contratación pública")
+    parser.add_argument("--ingesta", nargs=2, metavar=("DESDE", "HASTA"),
+                        help="Descargar meses YYYY-MM antes de procesar")
+    parser.add_argument("--reentrenar", action="store_true",
+                        help="Reentrenar y re-evaluar el modelo (criterio de adopción incluido)")
+    args = parser.parse_args(argv)
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+
+    plan: list[tuple[str, list[str] | None]] = []
+    if args.ingesta:
+        plan.append(("ingest", ["--desde", args.ingesta[0], "--hasta", args.ingesta[1]]))
+        plan.append(("ingest_sanciones", None))
+    plan += [(p, None) for p in PASOS_BASE]
+    if args.reentrenar:
+        plan.append(("model", None))
+    plan += [(p, None) for p in PASOS_SERVICIO]
+
+    for paso, paso_argv in plan:
+        codigo = ejecutar(paso, paso_argv)
+        # ingest devuelve 2 si algún mes no cuadró con la API: se avisa pero no se detiene.
+        if codigo not in (0, None) and not (paso == "ingest" and codigo == 2):
+            logger.error("Pipeline detenido en '%s' (código %s)", paso, codigo)
+            return 1
+    logger.info("Pipeline completo")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

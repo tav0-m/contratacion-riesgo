@@ -33,6 +33,8 @@ class Settings(BaseSettings):
 
     # Sal secreta para seudonimizar proveedores en salidas publicables (nunca se versiona).
     pseudo_salt: str | None = None
+    # Clave opcional de la API (cabecera X-API-Key). Vacía = API abierta (datos públicos).
+    api_key: str | None = None
 
     @property
     def raw_dir(self) -> Path:
@@ -45,6 +47,14 @@ class Settings(BaseSettings):
     @property
     def features_path(self) -> Path:
         return self.data_dir / "features" / "contratos_features.parquet"
+
+    @property
+    def models_dir(self) -> Path:
+        return Path("models")
+
+    @property
+    def serving_dir(self) -> Path:
+        return self.data_dir / "serving"
 
     @property
     def sanciones_raw_path(self) -> Path:

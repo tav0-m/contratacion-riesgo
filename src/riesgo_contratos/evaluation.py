@@ -25,9 +25,9 @@ from collections.abc import Callable
 import polars as pl
 
 from .config import Settings
-from .ingest import write_atomic
 from .privacy import SaltMissingError, seudonimizar_proveedores
 from .rules import REGLAS, REGLAS_VERSION, aplicar_reglas
+from .storage import write_atomic
 
 logger = logging.getLogger(__name__)
 

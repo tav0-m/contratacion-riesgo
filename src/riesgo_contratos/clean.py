@@ -15,8 +15,8 @@ import sys
 import polars as pl
 
 from .config import Settings
-from .ingest import write_atomic
 from .normativa import MINIMA_CUANTIA_TOPE_MAX_SMMLV, SMMLV, VALOR_INVEROSIMIL_COP
+from .storage import write_atomic
 
 logger = logging.getLogger(__name__)
 

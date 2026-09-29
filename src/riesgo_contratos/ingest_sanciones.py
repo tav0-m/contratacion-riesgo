@@ -14,7 +14,8 @@ import polars as pl
 import requests
 
 from .config import Settings
-from .ingest import build_session, write_atomic
+from .ingest import build_session
+from .storage import write_atomic
 
 logger = logging.getLogger(__name__)
 

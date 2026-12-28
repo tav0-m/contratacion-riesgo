@@ -76,7 +76,8 @@ def _filas(lift_1k: float, lift_10k: float) -> list[dict]:
 def test_decision_adopcion(modelo, adoptado):
     holdout = {"lgbm_exceso": modelo, "reglas": _filas(1.5, 1.8),
                "valor_descendente": _filas(1.9, 1.2)}
-    assert decision_adopcion(holdout)["adoptado"] is adoptado
+    assert decision_adopcion(holdout, holdout_usado=False)["adoptado"] is adoptado
+    assert decision_adopcion(holdout, holdout_usado=True)["adoptado"] is False
 
 
 def test_no_usa_variables_que_secop_reescribe():

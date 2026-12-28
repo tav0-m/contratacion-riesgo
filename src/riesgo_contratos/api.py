@@ -36,6 +36,12 @@ AVISO = ("Puntaje de priorización para revisión humana. Un puntaje alto NO imp
          "irregularidad ni culpa.")
 
 
+ORDEN = {
+    "reglas": ["score_reglas", "valor_fiable"],
+    "lgbm_exceso": ["score_exceso"],
+}
+
+
 class Contrato(BaseModel):
     id_contrato: str
     fecha_firma: date
@@ -48,7 +54,7 @@ class Contrato(BaseModel):
     proveedor_tipo: str | None
     documento_proveedor: str | None
     nombre_proveedor: str | None
-    score_exceso: float | None
+    score_exceso: float | None  # experimental mientras el ranking principal sea "reglas"
     percentil_exceso: float | None
     score_reglas: int
     razones_reglas: list[str]
@@ -58,6 +64,7 @@ class Contrato(BaseModel):
 
 class Ranking(BaseModel):
     aviso: str
+    criterio: str  # "reglas" o el modelo adoptado
     total_candidatos: int
     contratos: list[Contrato]
 
@@ -134,7 +141,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         m = s.metadata
         return {"version": m["version"], "entrenado_en": m["entrenado_en"],
                 "reglas_version": m["reglas_version"], "train_end": m["train_end"],
-                "metricas": m["metricas"], "aviso": AVISO}
+                "ranking_principal": m["ranking_principal"], "metricas": m["metricas"],
+                "aviso": AVISO}
 
     @app.get("/contratos/{id_contrato}", response_model=Contrato, dependencies=auth)
     def contrato(id_contrato: str, s: StoreDep) -> Contrato:
@@ -157,11 +165,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         df = s.contratos.filter(pl.col("fecha_firma").is_between(desde, hasta))
         if departamento:
             df = df.filter(pl.col("departamento") == departamento)
+        criterio = s.metadata["ranking_principal"]
         ordenado = diversificar(
-            df.sort("score_exceso", descending=True, nulls_last=True), max_por_entidad
+            df.sort(ORDEN[criterio], descending=True, nulls_last=True), max_por_entidad
         )
         return Ranking(
             aviso=AVISO,
+            criterio=criterio,
             total_candidatos=df.height,
             contratos=[Contrato(**r) for r in ordenado.head(k).iter_rows(named=True)],
         )

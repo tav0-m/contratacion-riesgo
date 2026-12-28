@@ -175,7 +175,9 @@ def con_condiciones_originales(staging: pl.DataFrame, procesos: pl.LazyFrame) ->
         staging.lazy().select(COLUMNAS_STAGING)
         .join(condiciones_originales(procesos), on="id_proceso", how="left")
         .with_columns(
-            pl.when(valor > 0).then(valor).alias("valor_original"),
+            # Un proceso puede dar varios contratos y su precio base es el total: se reparte entre
+            # ellos. Sin esto, dominaban el top del ranking con valores 10 veces mayores al real.
+            pl.when(valor > 0).then(valor / pl.len().over("id_proceso")).alias("valor_original"),
             pl.when(pl.col("duracion_original_dias") > 0).then(pl.col("duracion_original_dias"))
             .alias("duracion_pactada_dias"),
         )

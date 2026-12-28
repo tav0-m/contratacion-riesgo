@@ -26,6 +26,8 @@ Modelos:
 Criterio de adopción (único candidato: lgbm_exceso): se adopta si en el HOLDOUT supera a las reglas
 y a "más caros primero" en lift estratificado @1.000 y @10.000. Las sanciones se reportan, pero no
 deciden: son tan escasas que no distinguen entre rankings.
+Resultado: v2 no se adoptó (reports/modelo/v2_registrada). Ese holdout ya está usado: las corridas
+posteriores son informativas (Settings.holdout_usado).
 Si no se adopta, los artefactos se guardan en models/candidato y no reemplazan al modelo en uso.
 
 Uso:
@@ -304,7 +306,9 @@ def metricas_clasificacion(df: pl.DataFrame) -> dict[str, float]:
             "tasa_base": float(y.mean())}
 
 
-def decision_adopcion(holdout: dict[str, list[dict]], candidato: str = CANDIDATO) -> dict:
+def decision_adopcion(
+    holdout: dict[str, list[dict]], candidato: str = CANDIDATO, *, holdout_usado: bool
+) -> dict:
     """Aplica el criterio pre-registrado sobre las métricas del HOLDOUT."""
     lift = {n: {f["k"]: f["prorroga_lift_estratificado"] for f in filas}
             for n, filas in holdout.items()}
@@ -312,7 +316,8 @@ def decision_adopcion(holdout: dict[str, list[dict]], candidato: str = CANDIDATO
         rival: all(lift[candidato][k] > lift[rival][k] for k in (1_000, 10_000))
         for rival in ("reglas", "valor_descendente")
     }
-    return {"candidato": candidato, "supera_a": supera, "adoptado": all(supera.values())}
+    return {"candidato": candidato, "supera_a": supera, "holdout_usado": holdout_usado,
+            "adoptado": all(supera.values()) and not holdout_usado}
 
 
 def tabla_markdown(resultados: dict[str, dict[str, list[dict]]]) -> str:
@@ -426,7 +431,7 @@ def main() -> int:
         }
         clasif = {k: metricas_clasificacion(v) for k, v in punt.items()}
         rankings = {k: evaluar_rankings(punt[k]) for k in ("test", "s1_2026", "holdout")}
-        decision = decision_adopcion(rankings["holdout"])
+        decision = decision_adopcion(rankings["holdout"], holdout_usado=settings.holdout_usado)
         for periodo, m in clasif.items():
             mlflow.log_metrics({f"{periodo}_{k}": v for k, v in m.items()})
         for periodo, rk in rankings.items():

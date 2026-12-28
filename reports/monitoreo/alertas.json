@@ -1,250 +1,257 @@
 [
   {
     "periodo": "2025-01",
-    "psi_score": 0.26910949050061317,
+    "psi_score": 0.1767868883537369,
     "features_en_alerta": [],
-    "drift_estructural": [
-      "dias_a_restriccion",
-      "ent_prev_n",
-      "par_prev_n",
-      "prov_prev_n"
-    ],
-    "alerta": true
+    "drift_estructural": [],
+    "alerta": false
   },
   {
     "periodo": "2025-02",
-    "psi_score": 0.22625709426509152,
+    "psi_score": 0.11633798984057872,
     "features_en_alerta": [],
-    "drift_estructural": [
-      "dias_a_restriccion",
-      "par_prev_n",
-      "prov_prev_n"
-    ],
+    "drift_estructural": [],
     "alerta": false
   },
   {
     "periodo": "2025-03",
-    "psi_score": 0.10764310426386865,
+    "psi_score": 0.06557134515105145,
     "features_en_alerta": [],
-    "drift_estructural": [
-      "dias_a_restriccion",
-      "prov_prev_n"
-    ],
+    "drift_estructural": [],
     "alerta": false
   },
   {
     "periodo": "2025-04",
-    "psi_score": 0.1336563418299647,
+    "psi_score": 0.015143418356132506,
     "features_en_alerta": [],
-    "drift_estructural": [
-      "dias_a_restriccion"
-    ],
+    "drift_estructural": [],
     "alerta": false
   },
   {
     "periodo": "2025-05",
-    "psi_score": 0.09667092875011941,
+    "psi_score": 0.017514799221217958,
     "features_en_alerta": [],
-    "drift_estructural": [
-      "dias_a_restriccion"
-    ],
+    "drift_estructural": [],
     "alerta": false
   },
   {
     "periodo": "2025-06",
-    "psi_score": 0.052544207305797334,
+    "psi_score": 0.01548740631817173,
     "features_en_alerta": [],
-    "drift_estructural": [
-      "dias_a_restriccion"
-    ],
+    "drift_estructural": [],
     "alerta": false
   },
   {
     "periodo": "2025-07",
-    "psi_score": 0.13931304914366063,
+    "psi_score": 0.03130928645441757,
     "features_en_alerta": [],
-    "drift_estructural": [
-      "dias_a_restriccion"
-    ],
+    "drift_estructural": [],
     "alerta": false
   },
   {
     "periodo": "2025-08",
-    "psi_score": 0.09287812797190827,
+    "psi_score": 0.005424514166140763,
     "features_en_alerta": [],
-    "drift_estructural": [
-      "dias_a_restriccion",
-      "prov_prev_n"
-    ],
+    "drift_estructural": [],
     "alerta": false
   },
   {
     "periodo": "2025-09",
-    "psi_score": 0.17762673035512141,
+    "psi_score": 0.07053073745600906,
     "features_en_alerta": [],
-    "drift_estructural": [
-      "dias_a_restriccion",
-      "par_prev_n",
-      "prov_prev_n"
-    ],
+    "drift_estructural": [],
     "alerta": false
   },
   {
     "periodo": "2025-10",
-    "psi_score": 0.11262730259538421,
+    "psi_score": 0.04617199463122613,
     "features_en_alerta": [],
-    "drift_estructural": [
-      "dias_a_restriccion"
-    ],
+    "drift_estructural": [],
     "alerta": false
   },
   {
     "periodo": "2025-11",
-    "psi_score": 0.0499310281674546,
+    "psi_score": 0.0308605976466903,
     "features_en_alerta": [],
-    "drift_estructural": [
-      "dias_a_restriccion"
-    ],
+    "drift_estructural": [],
     "alerta": false
   },
   {
     "periodo": "2025-12",
-    "psi_score": 0.048431025134307984,
-    "features_en_alerta": [
-      "duracion_pactada_dias"
-    ],
-    "drift_estructural": [
-      "dias_a_restriccion"
-    ],
+    "psi_score": 0.09893915799476086,
+    "features_en_alerta": [],
+    "drift_estructural": [],
     "alerta": false
   },
   {
     "periodo": "2026-01",
-    "psi_score": 0.5871804895491293,
+    "psi_score": 0.2699580930314774,
     "features_en_alerta": [
-      "dias_firma_a_inicio",
       "duracion_pactada_dias",
-      "sector"
+      "log_valor",
+      "sector",
+      "valor_vs_pares_log10"
     ],
-    "drift_estructural": [
-      "dias_a_restriccion",
-      "ent_prev_n",
-      "par_prev_n",
-      "prov_prev_n"
-    ],
+    "drift_estructural": [],
     "alerta": true
   },
   {
     "periodo": "2026-02",
-    "psi_score": 1.2812360215213323,
+    "psi_score": 0.5430851026054845,
     "features_en_alerta": [
       "departamento",
-      "destino_gasto",
-      "dias_firma_a_inicio",
       "duracion_pactada_dias",
       "ent_tasa_directa_previa",
+      "log_valor",
       "modalidad_grupo",
       "modalidad_no_competitiva",
       "sector",
       "tipo_contrato",
-      "unspsc_segmento"
+      "unspsc_segmento",
+      "valor_vs_pares_log10"
     ],
-    "drift_estructural": [
-      "dias_a_restriccion",
-      "ent_prev_n",
-      "par_prev_n",
-      "prov_prev_n"
-    ],
+    "drift_estructural": [],
     "alerta": true
   },
   {
     "periodo": "2026-03",
-    "psi_score": 1.0669259610347783,
+    "psi_score": 0.42422522336625007,
     "features_en_alerta": [
       "cuota_proveedor_previa",
       "departamento",
-      "destino_gasto",
+      "duracion_pactada_dias",
       "ent_tasa_directa_previa",
       "es_pyme",
+      "log_valor",
       "modalidad_grupo",
       "modalidad_no_competitiva",
+      "prov_prev_n",
       "proveedor_tipo",
       "sector",
       "tipo_contrato",
-      "unspsc_segmento"
+      "unspsc_segmento",
+      "valor_vs_pares_log10"
     ],
-    "drift_estructural": [
-      "dias_a_restriccion",
-      "par_prev_n",
-      "prov_prev_n"
-    ],
+    "drift_estructural": [],
     "alerta": true
   },
   {
     "periodo": "2026-04",
-    "psi_score": 1.1626218129352135,
+    "psi_score": 0.5068577056071547,
     "features_en_alerta": [
       "cuota_proveedor_previa",
       "departamento",
-      "destino_gasto",
       "duracion_pactada_dias",
       "ent_tasa_directa_previa",
       "es_pyme",
+      "log_valor",
       "modalidad_grupo",
       "modalidad_no_competitiva",
+      "par_prev_n",
+      "prov_prev_n",
+      "proveedor_nuevo",
       "proveedor_tipo",
       "sector",
       "tipo_contrato",
       "unspsc_segmento"
     ],
-    "drift_estructural": [
-      "dias_a_restriccion",
-      "par_prev_n",
-      "prov_prev_n"
-    ],
+    "drift_estructural": [],
     "alerta": true
   },
   {
     "periodo": "2026-05",
-    "psi_score": 1.0450657549873017,
+    "psi_score": 0.5422366985987697,
     "features_en_alerta": [
       "cuota_proveedor_previa",
       "departamento",
-      "destino_gasto",
+      "duracion_pactada_dias",
       "ent_tasa_directa_previa",
       "es_pyme",
+      "log_valor",
       "modalidad_grupo",
       "modalidad_no_competitiva",
+      "n_ofertas",
+      "n_proponentes",
+      "prov_prev_n",
       "proveedor_tipo",
       "sector",
       "tipo_contrato",
       "unspsc_segmento"
     ],
-    "drift_estructural": [
-      "dias_a_restriccion",
-      "par_prev_n",
-      "prov_prev_n"
-    ],
+    "drift_estructural": [],
     "alerta": true
   },
   {
     "periodo": "2026-06",
-    "psi_score": 0.5471249588050267,
+    "psi_score": 0.22869092270109007,
     "features_en_alerta": [
       "departamento",
       "ent_tasa_directa_previa",
+      "log_valor",
       "modalidad_grupo",
       "modalidad_no_competitiva",
+      "n_ofertas",
+      "n_proponentes",
+      "prov_prev_n",
       "proveedor_tipo",
       "sector",
       "tipo_contrato",
       "unspsc_segmento"
     ],
-    "drift_estructural": [
-      "dias_a_restriccion",
-      "par_prev_n",
-      "prov_prev_n"
-    ],
+    "drift_estructural": [],
     "alerta": true
+  },
+  {
+    "periodo": "2026-07",
+    "psi_score": 0.09604279754233072,
+    "features_en_alerta": [
+      "log_valor",
+      "n_ofertas",
+      "n_proponentes",
+      "valor_vs_pares_log10"
+    ],
+    "drift_estructural": [],
+    "alerta": true
+  },
+  {
+    "periodo": "2026-08",
+    "psi_score": 0.042088144052954995,
+    "features_en_alerta": [
+      "n_ofertas",
+      "n_proponentes"
+    ],
+    "drift_estructural": [],
+    "alerta": false
+  },
+  {
+    "periodo": "2026-09",
+    "psi_score": 0.07476380502977226,
+    "features_en_alerta": [
+      "n_ofertas",
+      "n_proponentes",
+      "sector"
+    ],
+    "drift_estructural": [],
+    "alerta": true
+  },
+  {
+    "periodo": "2026-10",
+    "psi_score": 0.07442524896901231,
+    "features_en_alerta": [
+      "n_ofertas",
+      "n_proponentes"
+    ],
+    "drift_estructural": [],
+    "alerta": false
+  },
+  {
+    "periodo": "2026-11",
+    "psi_score": 0.03321215684379989,
+    "features_en_alerta": [
+      "n_ofertas",
+      "n_proponentes"
+    ],
+    "drift_estructural": [],
+    "alerta": false
   }
 ]

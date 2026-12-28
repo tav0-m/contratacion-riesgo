@@ -74,6 +74,13 @@ def test_proceso_repetido_usa_el_adjudicado():
     assert df["duracion_pactada_dias"][0] == 2
 
 
+def test_precio_base_se_reparte_entre_los_contratos_del_proceso():
+    a = contrato(1, "2024-03-01", proceso_de_compra="P")
+    b = contrato(2, "2024-04-01", proceso_de_compra="P")
+    df = features([a, b], [proceso(a, precio_base="900")])
+    assert df["valor_original"].to_list() == [450, 450]
+
+
 def test_historial_solo_cuenta_12_meses():
     df = features([contrato(1, "2024-01-10"), contrato(2, "2025-01-09"), contrato(3, "2025-01-10")])
     # El de 2025-01-09 ve al de hace 365 días; el del día siguiente ya no, pero ve al anterior.
@@ -246,7 +253,7 @@ def test_reglas_nulls_no_activan_y_razones_explican_el_score():
 # --- Evaluación ----------------------------------------------------------------------------
 
 
-def test_etiquetas_excluyen_comentarios_positivos():
+def test_etiqueta_de_sancion_ignora_registros_sin_sancion():
     df = pl.DataFrame(
         {
             "id_contrato": ["a", "b"],
@@ -257,7 +264,8 @@ def test_etiquetas_excluyen_comentarios_positivos():
         }
     )
     sanciones = pl.DataFrame(
-        {"id_contrato": ["a", "b"], "tipo": ["Comentarios positivos", "Multa"]}
+        {"id_contrato": ["a", "b"], "tipo_de_sancion": ["No Definido", "Multa"],
+        "estado": ["Publicado", "Publicado"]}
     )
     out = etiquetas(df, sanciones)
     assert out["y_sancion"].to_list() == [False, True]
@@ -346,7 +354,7 @@ def test_tramo_duracion_y_estrato():
     out = etiquetas(
         df,
         pl.DataFrame(
-            {"id_contrato": [], "tipo": []}, schema={"id_contrato": pl.String, "tipo": pl.String}
+            {"id_contrato": [], "tipo_de_sancion": [], "estado": []}, schema={"id_contrato": pl.String, "tipo_de_sancion": pl.String, "estado": pl.String}
         ),
     )
     assert out["tramo_duracion"].to_list() == ["<=30", "<=30", ">180", "desconocida"]

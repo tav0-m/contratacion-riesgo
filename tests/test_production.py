@@ -136,7 +136,7 @@ def test_contratos_no_terminados_no_cuentan():
 # --- API -------------------------------------------------------------------------------------
 
 
-def _serving(tmp_path) -> Settings:
+def _serving(tmp_path, ranking: str = "lgbm_exceso") -> Settings:
     serving = tmp_path / "serving"
     contratos = pl.DataFrame({
         "id_contrato": ["C1", "C2", "C3"],
@@ -150,6 +150,7 @@ def _serving(tmp_path) -> Settings:
         "proveedor_tipo": ["persona_natural", "persona_juridica", "consorcio_ut"],
         "documento_proveedor": ["prov_abc", "900123", "900456"],
         "nombre_proveedor": ["[persona natural]", "EMPRESA SAS", "CONSORCIO X"],
+        "valor_fiable": [1e6, 2e6, 3e6],
         "score_exceso": [5.0, 3.0, 4.0],
         "percentil_exceso": [99.9, 97.0, 98.0],
         "score_reglas": [2, 0, 1],
@@ -167,7 +168,7 @@ def _serving(tmp_path) -> Settings:
     }), serving / "entidades.parquet")
     (serving / META_FILE).write_text(json.dumps({
         "version": "abc12345", "entrenado_en": "x", "reglas_version": "v2",
-        "train_end": "2024-12-31", "metricas": {},
+        "train_end": "2024-12-31", "metricas": {}, "ranking_principal": ranking,
     }), encoding="utf-8")
     return Settings(data_dir=tmp_path, _env_file=None)
 
@@ -252,3 +253,12 @@ def test_pipeline_no_arranca_sin_disco(monkeypatch):
     monkeypatch.setattr(pipeline.shutil, "disk_usage", lambda _: SimpleNamespace(free=1e9))
     monkeypatch.setattr(pipeline, "ejecutar", lambda *_: pytest.fail("no debía ejecutar pasos"))
     assert pipeline.main([]) == 1
+
+
+def test_ranking_por_reglas_si_no_hay_modelo_adoptado(tmp_path):
+    params = {"desde": "2025-01-01", "hasta": "2025-12-31"}
+    with TestClient(create_app(_serving(tmp_path, ranking="reglas"))) as client:
+        r = client.get("/ranking", params=params).json()
+    assert r["criterio"] == "reglas"
+    # Por número de alertas (2, 1, 0), no por el puntaje experimental del modelo (5, 4, 3 -> C1, C3, C2).
+    assert [c["score_reglas"] for c in r["contratos"]] == [2, 1, 0]

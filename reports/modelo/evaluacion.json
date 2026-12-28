@@ -1,9 +1,10 @@
 {
   "particiones": {
-    "train": 950670,
-    "valid": 600821,
-    "test": 450036,
-    "holdout": 165628
+    "train": 826510,
+    "valid": 548703,
+    "test": 411996,
+    "s1_2026": 318587,
+    "holdout": 109413
   },
   "lgbm": {
     "params": {
@@ -17,52 +18,57 @@
       "seed": 42,
       "verbose": -1,
       "num_threads": 0,
-      "num_leaves": 31,
-      "min_data_in_leaf": 1000,
-      "best_iteration": 360
+      "num_leaves": 127,
+      "min_data_in_leaf": 200,
+      "best_iteration": 114
     },
     "busqueda": [
       {
         "num_leaves": 31,
         "min_data_in_leaf": 200,
-        "best_iteration": 528,
-        "valid_ap": 0.23406249960102576
+        "best_iteration": 212,
+        "valid_ap": 0.1936423649479102
       },
       {
         "num_leaves": 31,
         "min_data_in_leaf": 1000,
-        "best_iteration": 360,
-        "valid_ap": 0.2408875102525878
+        "best_iteration": 196,
+        "valid_ap": 0.2044820660915968
       },
       {
         "num_leaves": 127,
         "min_data_in_leaf": 200,
-        "best_iteration": 134,
-        "valid_ap": 0.2332121309343926
+        "best_iteration": 114,
+        "valid_ap": 0.2075767268141799
       },
       {
         "num_leaves": 127,
         "min_data_in_leaf": 1000,
-        "best_iteration": 125,
-        "valid_ap": 0.23750735972236572
+        "best_iteration": 108,
+        "valid_ap": 0.19992848085521397
       }
     ]
   },
   "clasificacion": {
     "valid": {
-      "roc_auc": 0.8312494465478741,
-      "pr_auc": 0.2408875102525878,
-      "tasa_base": 0.01966309433258824
+      "roc_auc": 0.7632273779856484,
+      "pr_auc": 0.2075767268141799,
+      "tasa_base": 0.044003768887722505
     },
     "test": {
-      "roc_auc": 0.8916887382117398,
-      "pr_auc": 0.49133009748975043,
-      "tasa_base": 0.053146859362362124
+      "roc_auc": 0.8470331282776584,
+      "pr_auc": 0.4503337228504275,
+      "tasa_base": 0.07894979562908377
+    },
+    "s1_2026": {
+      "roc_auc": 0.662778336786118,
+      "pr_auc": 0.4050929543226721,
+      "tasa_base": 0.21332948299836466
     },
     "holdout": {
-      "roc_auc": 0.7487864865853487,
-      "pr_auc": 0.09094899774502518,
-      "tasa_base": 0.024953510276040283
+      "roc_auc": 0.7487532146974829,
+      "pr_auc": 0.45248672360826836,
+      "tasa_base": 0.13954466105490207
     }
   },
   "rankings": {
@@ -70,88 +76,88 @@
       "aleatorio": [
         {
           "k": 100,
-          "entidades_distintas": 82,
+          "entidades_distintas": 89,
           "sancion_aciertos": 0,
-          "sancion_esperados_azar": 0.007110542267729692,
-          "prorroga_precision": 0.03,
-          "prorroga_lift": 0.5644736181955012,
-          "prorroga_lift_estratificado": 0.5998806532659724
+          "sancion_esperados_azar": 0.0070389032903232064,
+          "prorroga_precision": 0.08,
+          "prorroga_lift": 1.013302179727611,
+          "prorroga_lift_estratificado": 0.9719476223253964
         },
         {
           "k": 1000,
-          "entidades_distintas": 570,
+          "entidades_distintas": 550,
           "sancion_aciertos": 0,
-          "sancion_esperados_azar": 0.07110542267729693,
-          "prorroga_precision": 0.054,
-          "prorroga_lift": 1.0160525127519022,
-          "prorroga_lift_estratificado": 1.0100279714700373
+          "sancion_esperados_azar": 0.07038903290323206,
+          "prorroga_precision": 0.066,
+          "prorroga_lift": 0.835974298275279,
+          "prorroga_lift_estratificado": 0.8753807820592413
         },
         {
           "k": 10000,
-          "entidades_distintas": 1635,
-          "sancion_aciertos": 0,
-          "sancion_esperados_azar": 0.7110542267729693,
-          "prorroga_precision": 0.0548,
-          "prorroga_lift": 1.031105142570449,
-          "prorroga_lift_estratificado": 1.0377759127587083
+          "entidades_distintas": 1611,
+          "sancion_aciertos": 1,
+          "sancion_esperados_azar": 0.7038903290323206,
+          "prorroga_precision": 0.0772,
+          "prorroga_lift": 0.9778366034371446,
+          "prorroga_lift_estratificado": 1.0014129574627366
         }
       ],
       "valor_descendente": [
         {
           "k": 100,
-          "entidades_distintas": 56,
+          "entidades_distintas": 63,
           "sancion_aciertos": 0,
-          "sancion_esperados_azar": 0.007110542267729692,
-          "prorroga_precision": 0.04,
-          "prorroga_lift": 0.7526314909273351,
-          "prorroga_lift_estratificado": 0.26163839034714165
+          "sancion_esperados_azar": 0.0070389032903232064,
+          "prorroga_precision": 0.15,
+          "prorroga_lift": 1.8999415869892704,
+          "prorroga_lift_estratificado": 1.1087177574847462
         },
         {
           "k": 1000,
-          "entidades_distintas": 301,
+          "entidades_distintas": 298,
           "sancion_aciertos": 0,
-          "sancion_esperados_azar": 0.07110542267729693,
-          "prorroga_precision": 0.144,
-          "prorroga_lift": 2.709473367338406,
-          "prorroga_lift_estratificado": 0.9192593758196745
+          "sancion_esperados_azar": 0.07038903290323206,
+          "prorroga_precision": 0.209,
+          "prorroga_lift": 2.6472519445383833,
+          "prorroga_lift_estratificado": 1.3134422751910138
         },
         {
           "k": 10000,
-          "entidades_distintas": 1170,
-          "sancion_aciertos": 2,
-          "sancion_esperados_azar": 0.7110542267729693,
-          "prorroga_precision": 0.1785,
-          "prorroga_lift": 3.3586180282632325,
-          "prorroga_lift_estratificado": 1.2468611418500357
+          "entidades_distintas": 1168,
+          "sancion_aciertos": 5,
+          "sancion_esperados_azar": 0.7038903290323206,
+          "prorroga_precision": 0.2367,
+          "prorroga_lift": 2.9981078242690686,
+          "prorroga_lift_estratificado": 1.4061220136653596
         }
       ],
-      "reglas_v2": [
+      "reglas": [
         {
           "k": 100,
-          "entidades_distintas": 62,
+          "entidades_distintas": 65,
           "sancion_aciertos": 0,
-          "sancion_esperados_azar": 0.007110542267729692,
-          "prorroga_precision": 0.14,
-          "prorroga_lift": 2.634210218245673,
-          "prorroga_lift_estratificado": 1.591469914185226
+          "sancion_esperados_azar": 0.0070389032903232064,
+          "prorroga_precision": 0.21,
+          "prorroga_lift": 2.6599182217849786,
+          "prorroga_lift_estratificado": 1.5183639480470057
         },
         {
           "k": 1000,
-          "entidades_distintas": 358,
-          "sancion_aciertos": 0,
-          "sancion_esperados_azar": 0.07110542267729693,
-          "prorroga_precision": 0.129,
-          "prorroga_lift": 2.4272365582406557,
-          "prorroga_lift_estratificado": 1.69680626152147
+          "entidades_distintas": 349,
+          "sancion_aciertos": 1,
+          "sancion_esperados_azar": 0.07038903290323206,
+          "prorroga_precision": 0.163,
+          "prorroga_lift": 2.0646031911950073,
+          "prorroga_lift_estratificado": 1.6592612886288964
         },
         {
           "k": 10000,
-          "entidades_distintas": 1156,
-          "sancion_aciertos": 0,
-          "sancion_esperados_azar": 0.7110542267729693,
-          "prorroga_precision": 0.152,
-          "prorroga_lift": 2.859999665523873,
-          "prorroga_lift_estratificado": 1.6322402632840192
+          "entidades_distintas": 1102,
+          "sancion_aciertos": 1,
+          "sancion_esperados_azar": 0.7038903290323206,
+          "prorroga_precision": 0.177,
+          "prorroga_lift": 2.241931072647339,
+          "prorroga_lift_estratificado": 1.5245516744403453
         }
       ],
       "iforest": [
@@ -159,202 +165,494 @@
           "k": 100,
           "entidades_distintas": 28,
           "sancion_aciertos": 0,
-          "sancion_esperados_azar": 0.007110542267729692,
-          "prorroga_precision": 0.15,
-          "prorroga_lift": 2.8223680909775064,
-          "prorroga_lift_estratificado": 1.0230357693188283
+          "sancion_esperados_azar": 0.0070389032903232064,
+          "prorroga_precision": 0.06,
+          "prorroga_lift": 0.7599766347957082,
+          "prorroga_lift_estratificado": 0.530009917542598
         },
         {
           "k": 1000,
-          "entidades_distintas": 229,
+          "entidades_distintas": 214,
           "sancion_aciertos": 0,
-          "sancion_esperados_azar": 0.07110542267729693,
-          "prorroga_precision": 0.151,
-          "prorroga_lift": 2.8411838782506895,
-          "prorroga_lift_estratificado": 1.1206050439938677
+          "sancion_esperados_azar": 0.07038903290323206,
+          "prorroga_precision": 0.163,
+          "prorroga_lift": 2.0646031911950073,
+          "prorroga_lift_estratificado": 1.0476053276540915
         },
         {
           "k": 10000,
-          "entidades_distintas": 1339,
-          "sancion_aciertos": 0,
-          "sancion_esperados_azar": 0.7110542267729693,
-          "prorroga_precision": 0.1155,
-          "prorroga_lift": 2.17322343005268,
-          "prorroga_lift_estratificado": 0.9905273668690123
+          "entidades_distintas": 1397,
+          "sancion_aciertos": 4,
+          "sancion_esperados_azar": 0.7038903290323206,
+          "prorroga_precision": 0.1568,
+          "prorroga_lift": 1.9860722722661175,
+          "prorroga_lift_estratificado": 1.0442745431187153
         }
       ],
       "lgbm_prob": [
         {
           "k": 100,
-          "entidades_distintas": 23,
+          "entidades_distintas": 6,
           "sancion_aciertos": 0,
-          "sancion_esperados_azar": 0.007110542267729692,
-          "prorroga_precision": 0.98,
-          "prorroga_lift": 18.439471527719707,
-          "prorroga_lift_estratificado": 4.396922850934613
+          "sancion_esperados_azar": 0.0070389032903232064,
+          "prorroga_precision": 0.95,
+          "prorroga_lift": 12.03296338426538,
+          "prorroga_lift_estratificado": 3.913641599334205
         },
         {
           "k": 1000,
-          "entidades_distintas": 35,
+          "entidades_distintas": 29,
           "sancion_aciertos": 0,
-          "sancion_esperados_azar": 0.07110542267729693,
-          "prorroga_precision": 0.897,
-          "prorroga_lift": 16.87776118404549,
-          "prorroga_lift_estratificado": 2.9268546992710607
+          "sancion_esperados_azar": 0.07038903290323206,
+          "prorroga_precision": 0.891,
+          "prorroga_lift": 11.285653026716266,
+          "prorroga_lift_estratificado": 3.5962905782782126
         },
         {
           "k": 10000,
-          "entidades_distintas": 354,
+          "entidades_distintas": 512,
           "sancion_aciertos": 0,
-          "sancion_esperados_azar": 0.7110542267729693,
-          "prorroga_precision": 0.7291,
-          "prorroga_lift": 13.718590500878,
-          "prorroga_lift_estratificado": 2.8070996464555678
+          "sancion_esperados_azar": 0.7038903290323206,
+          "prorroga_precision": 0.6872,
+          "prorroga_lift": 8.704265723860178,
+          "prorroga_lift_estratificado": 2.27349360930731
         }
       ],
       "lgbm_exceso": [
         {
           "k": 100,
-          "entidades_distintas": 26,
+          "entidades_distintas": 11,
           "sancion_aciertos": 0,
-          "sancion_esperados_azar": 0.007110542267729692,
-          "prorroga_precision": 0.59,
-          "prorroga_lift": 11.101314491178192,
-          "prorroga_lift_estratificado": 22.95609585602656
+          "sancion_esperados_azar": 0.0070389032903232064,
+          "prorroga_precision": 0.33,
+          "prorroga_lift": 4.179871491376395,
+          "prorroga_lift_estratificado": 4.746449216873636
         },
         {
           "k": 1000,
-          "entidades_distintas": 151,
+          "entidades_distintas": 127,
           "sancion_aciertos": 0,
-          "sancion_esperados_azar": 0.07110542267729693,
-          "prorroga_precision": 0.287,
-          "prorroga_lift": 5.400130947403628,
-          "prorroga_lift_estratificado": 9.957932536077744
+          "sancion_esperados_azar": 0.07038903290323206,
+          "prorroga_precision": 0.318,
+          "prorroga_lift": 4.027876164417253,
+          "prorroga_lift_estratificado": 5.488720518605279
         },
         {
           "k": 10000,
-          "entidades_distintas": 833,
-          "sancion_aciertos": 2,
-          "sancion_esperados_azar": 0.7110542267729693,
-          "prorroga_precision": 0.2135,
-          "prorroga_lift": 4.017170582824651,
-          "prorroga_lift_estratificado": 4.608555773373575
+          "entidades_distintas": 896,
+          "sancion_aciertos": 0,
+          "sancion_esperados_azar": 0.7038903290323206,
+          "prorroga_precision": 0.2954,
+          "prorroga_lift": 3.7416182986442035,
+          "prorroga_lift_estratificado": 3.2363151040297655
         }
       ],
       "riesgo_x_materialidad": [
         {
           "k": 100,
-          "entidades_distintas": 46,
+          "entidades_distintas": 39,
           "sancion_aciertos": 0,
-          "sancion_esperados_azar": 0.007110542267729692,
-          "prorroga_precision": 0.19,
-          "prorroga_lift": 3.5749995819048412,
-          "prorroga_lift_estratificado": 3.553666668886662
+          "sancion_esperados_azar": 0.0070389032903232064,
+          "prorroga_precision": 0.35,
+          "prorroga_lift": 4.4331970363082975,
+          "prorroga_lift_estratificado": 4.338816598228678
         },
         {
           "k": 1000,
-          "entidades_distintas": 289,
+          "entidades_distintas": 286,
           "sancion_aciertos": 0,
-          "sancion_esperados_azar": 0.07110542267729693,
-          "prorroga_precision": 0.213,
-          "prorroga_lift": 4.007762689188059,
-          "prorroga_lift_estratificado": 2.285694380349414
+          "sancion_esperados_azar": 0.07038903290323206,
+          "prorroga_precision": 0.304,
+          "prorroga_lift": 3.8505482829649216,
+          "prorroga_lift_estratificado": 2.7265951737044283
         },
         {
           "k": 10000,
-          "entidades_distintas": 1151,
+          "entidades_distintas": 1203,
           "sancion_aciertos": 1,
-          "sancion_esperados_azar": 0.7110542267729693,
-          "prorroga_precision": 0.2475,
-          "prorroga_lift": 4.656907350112886,
-          "prorroga_lift_estratificado": 2.42799368648968
+          "sancion_esperados_azar": 0.7038903290323206,
+          "prorroga_precision": 0.3034,
+          "prorroga_lift": 3.8429485166169646,
+          "prorroga_lift_estratificado": 2.259148650119038
         }
       ],
       "lgbm_exceso_div": [
         {
           "k": 100,
-          "entidades_distintas": 27,
+          "entidades_distintas": 24,
           "sancion_aciertos": 0,
-          "sancion_esperados_azar": 0.007110542267729692,
-          "prorroga_precision": 0.59,
-          "prorroga_lift": 11.101314491178192,
-          "prorroga_lift_estratificado": 24.334286780712937
+          "sancion_esperados_azar": 0.0070389032903232064,
+          "prorroga_precision": 0.28,
+          "prorroga_lift": 3.5465576290466387,
+          "prorroga_lift_estratificado": 3.952326782413421
         },
         {
           "k": 1000,
-          "entidades_distintas": 271,
+          "entidades_distintas": 260,
           "sancion_aciertos": 0,
-          "sancion_esperados_azar": 0.07110542267729693,
-          "prorroga_precision": 0.271,
-          "prorroga_lift": 5.099078351032695,
-          "prorroga_lift_estratificado": 7.72843615629619
+          "sancion_esperados_azar": 0.07038903290323206,
+          "prorroga_precision": 0.272,
+          "prorroga_lift": 3.4452274110738776,
+          "prorroga_lift_estratificado": 4.03334115495102
         },
         {
           "k": 10000,
-          "entidades_distintas": 1414,
-          "sancion_aciertos": 0,
-          "sancion_esperados_azar": 0.7110542267729693,
-          "prorroga_precision": 0.1818,
-          "prorroga_lift": 3.4207101262647375,
-          "prorroga_lift_estratificado": 2.9196247573009173
+          "entidades_distintas": 1387,
+          "sancion_aciertos": 1,
+          "sancion_esperados_azar": 0.7038903290323206,
+          "prorroga_precision": 0.2254,
+          "prorroga_lift": 2.854978891382544,
+          "prorroga_lift_estratificado": 2.422495362077861
         }
       ],
       "riesgo_x_materialidad_div": [
         {
           "k": 100,
-          "entidades_distintas": 46,
+          "entidades_distintas": 39,
           "sancion_aciertos": 0,
-          "sancion_esperados_azar": 0.007110542267729692,
-          "prorroga_precision": 0.19,
-          "prorroga_lift": 3.5749995819048412,
-          "prorroga_lift_estratificado": 3.553666668886662
+          "sancion_esperados_azar": 0.0070389032903232064,
+          "prorroga_precision": 0.35,
+          "prorroga_lift": 4.4331970363082975,
+          "prorroga_lift_estratificado": 4.338816598228678
+        },
+        {
+          "k": 1000,
+          "entidades_distintas": 316,
+          "sancion_aciertos": 0,
+          "sancion_esperados_azar": 0.07038903290323206,
+          "prorroga_precision": 0.316,
+          "prorroga_lift": 4.002543609924063,
+          "prorroga_lift_estratificado": 2.7646055274529324
+        },
+        {
+          "k": 10000,
+          "entidades_distintas": 1483,
+          "sancion_aciertos": 4,
+          "sancion_esperados_azar": 0.7038903290323206,
+          "prorroga_precision": 0.271,
+          "prorroga_lift": 3.4325611338272823,
+          "prorroga_lift_estratificado": 2.017351880168857
+        }
+      ],
+      "reglas_div": [
+        {
+          "k": 100,
+          "entidades_distintas": 65,
+          "sancion_aciertos": 0,
+          "sancion_esperados_azar": 0.0070389032903232064,
+          "prorroga_precision": 0.21,
+          "prorroga_lift": 2.6599182217849786,
+          "prorroga_lift_estratificado": 1.5183639480470057
+        },
+        {
+          "k": 1000,
+          "entidades_distintas": 355,
+          "sancion_aciertos": 1,
+          "sancion_esperados_azar": 0.07038903290323206,
+          "prorroga_precision": 0.17,
+          "prorroga_lift": 2.1532671319211736,
+          "prorroga_lift_estratificado": 1.708747915065484
+        },
+        {
+          "k": 10000,
+          "entidades_distintas": 1420,
+          "sancion_aciertos": 1,
+          "sancion_esperados_azar": 0.7038903290323206,
+          "prorroga_precision": 0.1516,
+          "prorroga_lift": 1.920207630583823,
+          "prorroga_lift_estratificado": 1.3001647363171607
+        }
+      ]
+    },
+    "s1_2026": {
+      "aleatorio": [
+        {
+          "k": 100,
+          "entidades_distintas": 82,
+          "sancion_aciertos": 0,
+          "sancion_esperados_azar": 0.0009416580086444206,
+          "prorroga_precision": 0.27,
+          "prorroga_lift": 1.265647842975693,
+          "prorroga_lift_estratificado": 1.1879206840199672
+        },
+        {
+          "k": 1000,
+          "entidades_distintas": 439,
+          "sancion_aciertos": 0,
+          "sancion_esperados_azar": 0.009416580086444205,
+          "prorroga_precision": 0.208,
+          "prorroga_lift": 0.975017597551645,
+          "prorroga_lift_estratificado": 0.9747723260406079
+        },
+        {
+          "k": 10000,
+          "entidades_distintas": 1365,
+          "sancion_aciertos": 0,
+          "sancion_esperados_azar": 0.09416580086444205,
+          "prorroga_precision": 0.2197,
+          "prorroga_lift": 1.029862337413925,
+          "prorroga_lift_estratificado": 1.030216848464922
+        }
+      ],
+      "valor_descendente": [
+        {
+          "k": 100,
+          "entidades_distintas": 63,
+          "sancion_aciertos": 0,
+          "sancion_esperados_azar": 0.0009416580086444206,
+          "prorroga_precision": 0.33,
+          "prorroga_lift": 1.5469029191925137,
+          "prorroga_lift_estratificado": 1.266705482453378
+        },
+        {
+          "k": 1000,
+          "entidades_distintas": 371,
+          "sancion_aciertos": 0,
+          "sancion_esperados_azar": 0.009416580086444205,
+          "prorroga_precision": 0.273,
+          "prorroga_lift": 1.279710596786534,
+          "prorroga_lift_estratificado": 1.1460803710696186
+        },
+        {
+          "k": 10000,
+          "entidades_distintas": 1536,
+          "sancion_aciertos": 0,
+          "sancion_esperados_azar": 0.09416580086444205,
+          "prorroga_precision": 0.2745,
+          "prorroga_lift": 1.2867419736919548,
+          "prorroga_lift_estratificado": 1.1602466254972494
+        }
+      ],
+      "reglas": [
+        {
+          "k": 100,
+          "entidades_distintas": 53,
+          "sancion_aciertos": 0,
+          "sancion_esperados_azar": 0.0009416580086444206,
+          "prorroga_precision": 0.25,
+          "prorroga_lift": 1.1718961509034194,
+          "prorroga_lift_estratificado": 1.307087512815167
+        },
+        {
+          "k": 1000,
+          "entidades_distintas": 247,
+          "sancion_aciertos": 0,
+          "sancion_esperados_azar": 0.009416580086444205,
+          "prorroga_precision": 0.362,
+          "prorroga_lift": 1.6969056265081512,
+          "prorroga_lift_estratificado": 1.3054900907246023
+        },
+        {
+          "k": 10000,
+          "entidades_distintas": 953,
+          "sancion_aciertos": 0,
+          "sancion_esperados_azar": 0.09416580086444205,
+          "prorroga_precision": 0.3099,
+          "prorroga_lift": 1.4526824686598787,
+          "prorroga_lift_estratificado": 1.1705094552268767
+        }
+      ],
+      "iforest": [
+        {
+          "k": 100,
+          "entidades_distintas": 38,
+          "sancion_aciertos": 0,
+          "sancion_esperados_azar": 0.0009416580086444206,
+          "prorroga_precision": 0.23,
+          "prorroga_lift": 1.078144458831146,
+          "prorroga_lift_estratificado": 1.1318436511864471
+        },
+        {
+          "k": 1000,
+          "entidades_distintas": 341,
+          "sancion_aciertos": 0,
+          "sancion_esperados_azar": 0.009416580086444205,
+          "prorroga_precision": 0.21,
+          "prorroga_lift": 0.9843927667588723,
+          "prorroga_lift_estratificado": 1.0788884381323744
+        },
+        {
+          "k": 10000,
+          "entidades_distintas": 1664,
+          "sancion_aciertos": 3,
+          "sancion_esperados_azar": 0.09416580086444205,
+          "prorroga_precision": 0.1487,
+          "prorroga_lift": 0.6970438305573539,
+          "prorroga_lift_estratificado": 0.8645647490703751
+        }
+      ],
+      "lgbm_prob": [
+        {
+          "k": 100,
+          "entidades_distintas": 3,
+          "sancion_aciertos": 0,
+          "sancion_esperados_azar": 0.0009416580086444206,
+          "prorroga_precision": 0.69,
+          "prorroga_lift": 3.2344333764934374,
+          "prorroga_lift_estratificado": 2.061153846153845
+        },
+        {
+          "k": 1000,
+          "entidades_distintas": 16,
+          "sancion_aciertos": 0,
+          "sancion_esperados_azar": 0.009416580086444205,
+          "prorroga_precision": 0.717,
+          "prorroga_lift": 3.3609981607910067,
+          "prorroga_lift_estratificado": 2.374443137817714
+        },
+        {
+          "k": 10000,
+          "entidades_distintas": 404,
+          "sancion_aciertos": 0,
+          "sancion_esperados_azar": 0.09416580086444205,
+          "prorroga_precision": 0.6212,
+          "prorroga_lift": 2.9119275557648163,
+          "prorroga_lift_estratificado": 2.2411321626606897
+        }
+      ],
+      "lgbm_exceso": [
+        {
+          "k": 100,
+          "entidades_distintas": 8,
+          "sancion_aciertos": 0,
+          "sancion_esperados_azar": 0.0009416580086444206,
+          "prorroga_precision": 0.04,
+          "prorroga_lift": 0.18750338414454712,
+          "prorroga_lift_estratificado": 0.3652835653597397
+        },
+        {
+          "k": 1000,
+          "entidades_distintas": 67,
+          "sancion_aciertos": 0,
+          "sancion_esperados_azar": 0.009416580086444205,
+          "prorroga_precision": 0.35,
+          "prorroga_lift": 1.640654611264787,
+          "prorroga_lift_estratificado": 1.8393928990040798
+        },
+        {
+          "k": 10000,
+          "entidades_distintas": 288,
+          "sancion_aciertos": 0,
+          "sancion_esperados_azar": 0.09416580086444205,
+          "prorroga_precision": 0.3877,
+          "prorroga_lift": 1.817376550821023,
+          "prorroga_lift_estratificado": 2.078480347005643
+        }
+      ],
+      "riesgo_x_materialidad": [
+        {
+          "k": 100,
+          "entidades_distintas": 35,
+          "sancion_aciertos": 0,
+          "sancion_esperados_azar": 0.0009416580086444206,
+          "prorroga_precision": 0.3,
+          "prorroga_lift": 1.4062753810841033,
+          "prorroga_lift_estratificado": 1.8002538207543024
+        },
+        {
+          "k": 1000,
+          "entidades_distintas": 221,
+          "sancion_aciertos": 0,
+          "sancion_esperados_azar": 0.009416580086444205,
+          "prorroga_precision": 0.255,
+          "prorroga_lift": 1.195334073921488,
+          "prorroga_lift_estratificado": 1.6474891331338213
+        },
+        {
+          "k": 10000,
+          "entidades_distintas": 752,
+          "sancion_aciertos": 0,
+          "sancion_esperados_azar": 0.09416580086444205,
+          "prorroga_precision": 0.2748,
+          "prorroga_lift": 1.2881482490730387,
+          "prorroga_lift_estratificado": 1.6513216485293347
+        }
+      ],
+      "lgbm_exceso_div": [
+        {
+          "k": 100,
+          "entidades_distintas": 16,
+          "sancion_aciertos": 0,
+          "sancion_esperados_azar": 0.0009416580086444206,
+          "prorroga_precision": 0.18,
+          "prorroga_lift": 0.843765228650462,
+          "prorroga_lift_estratificado": 1.2298773652034616
+        },
+        {
+          "k": 1000,
+          "entidades_distintas": 130,
+          "sancion_aciertos": 0,
+          "sancion_esperados_azar": 0.009416580086444205,
+          "prorroga_precision": 0.261,
+          "prorroga_lift": 1.22345958154317,
+          "prorroga_lift_estratificado": 1.6815794311349077
+        },
+        {
+          "k": 10000,
+          "entidades_distintas": 1166,
+          "sancion_aciertos": 0,
+          "sancion_esperados_azar": 0.09416580086444205,
+          "prorroga_precision": 0.2359,
+          "prorroga_lift": 1.1058012079924666,
+          "prorroga_lift_estratificado": 1.504753136771388
+        }
+      ],
+      "riesgo_x_materialidad_div": [
+        {
+          "k": 100,
+          "entidades_distintas": 43,
+          "sancion_aciertos": 0,
+          "sancion_esperados_azar": 0.0009416580086444206,
+          "prorroga_precision": 0.29,
+          "prorroga_lift": 1.3593995350479664,
+          "prorroga_lift_estratificado": 1.7958857999571138
+        },
+        {
+          "k": 1000,
+          "entidades_distintas": 250,
+          "sancion_aciertos": 0,
+          "sancion_esperados_azar": 0.009416580086444205,
+          "prorroga_precision": 0.275,
+          "prorroga_lift": 1.2890857659937616,
+          "prorroga_lift_estratificado": 1.8018332063991305
+        },
+        {
+          "k": 10000,
+          "entidades_distintas": 1471,
+          "sancion_aciertos": 0,
+          "sancion_esperados_azar": 0.09416580086444205,
+          "prorroga_precision": 0.2204,
+          "prorroga_lift": 1.0331436466364547,
+          "prorroga_lift_estratificado": 1.343981710674532
+        }
+      ],
+      "reglas_div": [
+        {
+          "k": 100,
+          "entidades_distintas": 53,
+          "sancion_aciertos": 0,
+          "sancion_esperados_azar": 0.0009416580086444206,
+          "prorroga_precision": 0.25,
+          "prorroga_lift": 1.1718961509034194,
+          "prorroga_lift_estratificado": 1.307087512815167
         },
         {
           "k": 1000,
           "entidades_distintas": 325,
           "sancion_aciertos": 0,
-          "sancion_esperados_azar": 0.07110542267729693,
-          "prorroga_precision": 0.233,
-          "prorroga_lift": 4.384078434651727,
-          "prorroga_lift_estratificado": 2.4894805365865214
+          "sancion_esperados_azar": 0.009416580086444205,
+          "prorroga_precision": 0.293,
+          "prorroga_lift": 1.3734622888588075,
+          "prorroga_lift_estratificado": 1.1313619475258987
         },
         {
           "k": 10000,
-          "entidades_distintas": 1487,
-          "sancion_aciertos": 2,
-          "sancion_esperados_azar": 0.7110542267729693,
-          "prorroga_precision": 0.2203,
-          "prorroga_lift": 4.145117936282298,
-          "prorroga_lift_estratificado": 2.207451605126536
-        }
-      ],
-      "reglas_v2_div": [
-        {
-          "k": 100,
-          "entidades_distintas": 62,
+          "entidades_distintas": 1428,
           "sancion_aciertos": 0,
-          "sancion_esperados_azar": 0.007110542267729692,
-          "prorroga_precision": 0.14,
-          "prorroga_lift": 2.634210218245673,
-          "prorroga_lift_estratificado": 1.591469914185226
-        },
-        {
-          "k": 1000,
-          "entidades_distintas": 363,
-          "sancion_aciertos": 0,
-          "sancion_esperados_azar": 0.07110542267729693,
-          "prorroga_precision": 0.129,
-          "prorroga_lift": 2.4272365582406557,
-          "prorroga_lift_estratificado": 1.6695908737186629
-        },
-        {
-          "k": 10000,
-          "entidades_distintas": 1467,
-          "sancion_aciertos": 0,
-          "sancion_esperados_azar": 0.7110542267729693,
-          "prorroga_precision": 0.1265,
-          "prorroga_lift": 2.380197090057697,
-          "prorroga_lift_estratificado": 1.4264575747625778
+          "sancion_esperados_azar": 0.09416580086444205,
+          "prorroga_precision": 0.1922,
+          "prorroga_lift": 0.9009537608145489,
+          "prorroga_lift_estratificado": 0.9422775750303595
         }
       ]
     },
@@ -362,408 +660,379 @@
       "aleatorio": [
         {
           "k": 100,
-          "entidades_distintas": 75,
+          "entidades_distintas": 86,
           "sancion_aciertos": 0,
-          "sancion_esperados_azar": 0.0012075252976549858,
-          "prorroga_precision": 0.03,
-          "prorroga_lift": 1.202235664166465,
-          "prorroga_lift_estratificado": 1.2123857707823955
+          "sancion_esperados_azar": 0.0,
+          "prorroga_precision": 0.2,
+          "prorroga_lift": 1.4332329054231072,
+          "prorroga_lift_estratificado": 1.4127469686080667
         },
         {
           "k": 1000,
           "entidades_distintas": 426,
           "sancion_aciertos": 0,
-          "sancion_esperados_azar": 0.012075252976549858,
-          "prorroga_precision": 0.031,
-          "prorroga_lift": 1.2423101863053472,
-          "prorroga_lift_estratificado": 1.2090767668941234
+          "sancion_esperados_azar": 0.0,
+          "prorroga_precision": 0.157,
+          "prorroga_lift": 1.125087830757139,
+          "prorroga_lift_estratificado": 1.1201016922209843
         },
         {
           "k": 10000,
-          "entidades_distintas": 1277,
+          "entidades_distintas": 1351,
           "sancion_aciertos": 0,
-          "sancion_esperados_azar": 0.12075252976549858,
-          "prorroga_precision": 0.0267,
-          "prorroga_lift": 1.069989741108154,
-          "prorroga_lift_estratificado": 1.058884986458917
+          "sancion_esperados_azar": 0.0,
+          "prorroga_precision": 0.1443,
+          "prorroga_lift": 1.0340775412627718,
+          "prorroga_lift_estratificado": 1.030405071857903
         }
       ],
       "valor_descendente": [
         {
           "k": 100,
-          "entidades_distintas": 54,
+          "entidades_distintas": 69,
           "sancion_aciertos": 0,
-          "sancion_esperados_azar": 0.0012075252976549858,
-          "prorroga_precision": 0.11,
-          "prorroga_lift": 4.408197435277039,
-          "prorroga_lift_estratificado": 1.5235586597362347
+          "sancion_esperados_azar": 0.0,
+          "prorroga_precision": 0.28,
+          "prorroga_lift": 2.00652606759235,
+          "prorroga_lift_estratificado": 1.6038025377746117
         },
         {
           "k": 1000,
-          "entidades_distintas": 411,
+          "entidades_distintas": 363,
           "sancion_aciertos": 0,
-          "sancion_esperados_azar": 0.012075252976549858,
-          "prorroga_precision": 0.074,
-          "prorroga_lift": 2.96551463827728,
-          "prorroga_lift_estratificado": 1.2323902345138
+          "sancion_esperados_azar": 0.0,
+          "prorroga_precision": 0.286,
+          "prorroga_lift": 2.049523054755043,
+          "prorroga_lift_estratificado": 1.3209428881836625
         },
         {
           "k": 10000,
-          "entidades_distintas": 1512,
-          "sancion_aciertos": 1,
-          "sancion_esperados_azar": 0.12075252976549858,
-          "prorroga_precision": 0.0634,
-          "prorroga_lift": 2.5407247036051293,
-          "prorroga_lift_estratificado": 1.375130260810136
+          "entidades_distintas": 1562,
+          "sancion_aciertos": 0,
+          "sancion_esperados_azar": 0.0,
+          "prorroga_precision": 0.1902,
+          "prorroga_lift": 1.363004493057375,
+          "prorroga_lift_estratificado": 1.0751449001781195
         }
       ],
-      "reglas_v2": [
+      "reglas": [
         {
           "k": 100,
-          "entidades_distintas": 56,
+          "entidades_distintas": 76,
           "sancion_aciertos": 0,
-          "sancion_esperados_azar": 0.0012075252976549858,
-          "prorroga_precision": 0.1,
-          "prorroga_lift": 4.007452213888217,
-          "prorroga_lift_estratificado": 1.713538048492392
+          "sancion_esperados_azar": 0.0,
+          "prorroga_precision": 0.17,
+          "prorroga_lift": 1.218247969609641,
+          "prorroga_lift_estratificado": 1.1520837958743173
         },
         {
           "k": 1000,
-          "entidades_distintas": 340,
+          "entidades_distintas": 393,
           "sancion_aciertos": 0,
-          "sancion_esperados_azar": 0.012075252976549858,
-          "prorroga_precision": 0.061,
-          "prorroga_lift": 2.4445458504718123,
-          "prorroga_lift_estratificado": 1.330869786396657
+          "sancion_esperados_azar": 0.0,
+          "prorroga_precision": 0.172,
+          "prorroga_lift": 1.232580298663872,
+          "prorroga_lift_estratificado": 1.1521582648376936
         },
         {
           "k": 10000,
-          "entidades_distintas": 1051,
-          "sancion_aciertos": 1,
-          "sancion_esperados_azar": 0.12075252976549858,
-          "prorroga_precision": 0.0427,
-          "prorroga_lift": 1.7111820953302688,
-          "prorroga_lift_estratificado": 1.558837780330192
+          "entidades_distintas": 1543,
+          "sancion_aciertos": 0,
+          "sancion_esperados_azar": 0.0,
+          "prorroga_precision": 0.1973,
+          "prorroga_lift": 1.4138842611998952,
+          "prorroga_lift_estratificado": 1.0877393666220583
         }
       ],
       "iforest": [
         {
           "k": 100,
-          "entidades_distintas": 53,
+          "entidades_distintas": 50,
           "sancion_aciertos": 0,
-          "sancion_esperados_azar": 0.0012075252976549858,
-          "prorroga_precision": 0.1,
-          "prorroga_lift": 4.007452213888217,
-          "prorroga_lift_estratificado": 1.3748898469078386
+          "sancion_esperados_azar": 0.0,
+          "prorroga_precision": 0.18,
+          "prorroga_lift": 1.2899096148807965,
+          "prorroga_lift_estratificado": 1.1651174279206762
         },
         {
           "k": 1000,
-          "entidades_distintas": 351,
+          "entidades_distintas": 370,
           "sancion_aciertos": 0,
-          "sancion_esperados_azar": 0.012075252976549858,
-          "prorroga_precision": 0.086,
-          "prorroga_lift": 3.4464089039438663,
-          "prorroga_lift_estratificado": 1.5688096027354421
+          "sancion_esperados_azar": 0.0,
+          "prorroga_precision": 0.145,
+          "prorroga_lift": 1.0390938564317527,
+          "prorroga_lift_estratificado": 0.9785448055056085
         },
         {
           "k": 10000,
-          "entidades_distintas": 1168,
+          "entidades_distintas": 1560,
           "sancion_aciertos": 0,
-          "sancion_esperados_azar": 0.12075252976549858,
-          "prorroga_precision": 0.0349,
-          "prorroga_lift": 1.3986008226469877,
-          "prorroga_lift_estratificado": 0.8566934405681265
+          "sancion_esperados_azar": 0.0,
+          "prorroga_precision": 0.152,
+          "prorroga_lift": 1.0892570081215613,
+          "prorroga_lift_estratificado": 1.0042349730916749
         }
       ],
       "lgbm_prob": [
         {
           "k": 100,
-          "entidades_distintas": 31,
+          "entidades_distintas": 4,
           "sancion_aciertos": 0,
-          "sancion_esperados_azar": 0.0012075252976549858,
-          "prorroga_precision": 0.69,
-          "prorroga_lift": 27.651420275828695,
-          "prorroga_lift_estratificado": 12.066801698353139
+          "sancion_esperados_azar": 0.0,
+          "prorroga_precision": 0.89,
+          "prorroga_lift": 6.377886429132827,
+          "prorroga_lift_estratificado": 1.9712083166169148
         },
         {
           "k": 1000,
-          "entidades_distintas": 134,
+          "entidades_distintas": 8,
           "sancion_aciertos": 0,
-          "sancion_esperados_azar": 0.012075252976549858,
-          "prorroga_precision": 0.186,
-          "prorroga_lift": 7.4538611178320835,
-          "prorroga_lift_estratificado": 4.281497067602658
+          "sancion_esperados_azar": 0.0,
+          "prorroga_precision": 0.868,
+          "prorroga_lift": 6.220230809536285,
+          "prorroga_lift_estratificado": 2.0183252360491744
         },
         {
           "k": 10000,
-          "entidades_distintas": 1233,
+          "entidades_distintas": 863,
           "sancion_aciertos": 0,
-          "sancion_esperados_azar": 0.12075252976549858,
-          "prorroga_precision": 0.089,
-          "prorroga_lift": 3.566632470360513,
-          "prorroga_lift_estratificado": 1.8015966801059133
+          "sancion_esperados_azar": 0.0,
+          "prorroga_precision": 0.533,
+          "prorroga_lift": 3.8195656929525805,
+          "prorroga_lift_estratificado": 1.8090011075901697
         }
       ],
       "lgbm_exceso": [
         {
           "k": 100,
-          "entidades_distintas": 38,
+          "entidades_distintas": 14,
           "sancion_aciertos": 0,
-          "sancion_esperados_azar": 0.0012075252976549858,
-          "prorroga_precision": 0.52,
-          "prorroga_lift": 20.838751512218728,
-          "prorroga_lift_estratificado": 10.642056202897624
+          "sancion_esperados_azar": 0.0,
+          "prorroga_precision": 0.21,
+          "prorroga_lift": 1.5048945506942624,
+          "prorroga_lift_estratificado": 2.946046280488797
         },
         {
           "k": 1000,
-          "entidades_distintas": 118,
+          "entidades_distintas": 110,
           "sancion_aciertos": 0,
-          "sancion_esperados_azar": 0.012075252976549858,
-          "prorroga_precision": 0.077,
-          "prorroga_lift": 3.085738204693927,
-          "prorroga_lift_estratificado": 2.5667634662863814
+          "sancion_esperados_azar": 0.0,
+          "prorroga_precision": 0.137,
+          "prorroga_lift": 0.9817645402148285,
+          "prorroga_lift_estratificado": 1.685792094711121
         },
         {
           "k": 10000,
-          "entidades_distintas": 977,
-          "sancion_aciertos": 1,
-          "sancion_esperados_azar": 0.12075252976549858,
-          "prorroga_precision": 0.0641,
-          "prorroga_lift": 2.568776869102347,
-          "prorroga_lift_estratificado": 2.0923946125081656
+          "entidades_distintas": 952,
+          "sancion_aciertos": 0,
+          "sancion_esperados_azar": 0.0,
+          "prorroga_precision": 0.2262,
+          "prorroga_lift": 1.6209864160335343,
+          "prorroga_lift_estratificado": 1.931782269644871
         }
       ],
       "riesgo_x_materialidad": [
         {
           "k": 100,
-          "entidades_distintas": 22,
+          "entidades_distintas": 58,
           "sancion_aciertos": 0,
-          "sancion_esperados_azar": 0.0012075252976549858,
-          "prorroga_precision": 0.04,
-          "prorroga_lift": 1.6029808855552867,
-          "prorroga_lift_estratificado": 1.5169650783589004
+          "sancion_esperados_azar": 0.0,
+          "prorroga_precision": 0.26,
+          "prorroga_lift": 1.8632027770500394,
+          "prorroga_lift_estratificado": 2.9302698012894672
         },
         {
           "k": 1000,
-          "entidades_distintas": 280,
+          "entidades_distintas": 422,
           "sancion_aciertos": 0,
-          "sancion_esperados_azar": 0.012075252976549858,
-          "prorroga_precision": 0.075,
-          "prorroga_lift": 3.0055891604161626,
-          "prorroga_lift_estratificado": 2.231331268698921
+          "sancion_esperados_azar": 0.0,
+          "prorroga_precision": 0.193,
+          "prorroga_lift": 1.3830697537332983,
+          "prorroga_lift_estratificado": 1.631633919637131
         },
         {
           "k": 10000,
-          "entidades_distintas": 1286,
-          "sancion_aciertos": 1,
-          "sancion_esperados_azar": 0.12075252976549858,
-          "prorroga_precision": 0.0599,
-          "prorroga_lift": 2.400463876119042,
-          "prorroga_lift_estratificado": 1.8517587189145948
+          "entidades_distintas": 1537,
+          "sancion_aciertos": 0,
+          "sancion_esperados_azar": 0.0,
+          "prorroga_precision": 0.1947,
+          "prorroga_lift": 1.3952522334293949,
+          "prorroga_lift_estratificado": 1.5227869638384262
         }
       ],
       "lgbm_exceso_div": [
         {
           "k": 100,
-          "entidades_distintas": 38,
+          "entidades_distintas": 15,
           "sancion_aciertos": 0,
-          "sancion_esperados_azar": 0.0012075252976549858,
-          "prorroga_precision": 0.52,
-          "prorroga_lift": 20.838751512218728,
-          "prorroga_lift_estratificado": 10.642056202897624
+          "sancion_esperados_azar": 0.0,
+          "prorroga_precision": 0.2,
+          "prorroga_lift": 1.4332329054231072,
+          "prorroga_lift_estratificado": 2.7506791670444404
         },
         {
           "k": 1000,
-          "entidades_distintas": 282,
+          "entidades_distintas": 267,
           "sancion_aciertos": 0,
-          "sancion_esperados_azar": 0.012075252976549858,
-          "prorroga_precision": 0.114,
-          "prorroga_lift": 4.568495523832567,
-          "prorroga_lift_estratificado": 3.361304918099407
+          "sancion_esperados_azar": 0.0,
+          "prorroga_precision": 0.221,
+          "prorroga_lift": 1.5837223604925335,
+          "prorroga_lift_estratificado": 2.6023210162345536
         },
         {
           "k": 10000,
-          "entidades_distintas": 1663,
-          "sancion_aciertos": 1,
-          "sancion_esperados_azar": 0.12075252976549858,
-          "prorroga_precision": 0.067,
-          "prorroga_lift": 2.6849929833051056,
-          "prorroga_lift_estratificado": 1.7525556801630984
+          "entidades_distintas": 1624,
+          "sancion_aciertos": 0,
+          "sancion_esperados_azar": 0.0,
+          "prorroga_precision": 0.1415,
+          "prorroga_lift": 1.0140122805868481,
+          "prorroga_lift_estratificado": 1.4276483622774592
         }
       ],
       "riesgo_x_materialidad_div": [
         {
           "k": 100,
-          "entidades_distintas": 50,
+          "entidades_distintas": 58,
           "sancion_aciertos": 0,
-          "sancion_esperados_azar": 0.0012075252976549858,
-          "prorroga_precision": 0.06,
-          "prorroga_lift": 2.40447132833293,
-          "prorroga_lift_estratificado": 1.6384407378053356
+          "sancion_esperados_azar": 0.0,
+          "prorroga_precision": 0.26,
+          "prorroga_lift": 1.8632027770500394,
+          "prorroga_lift_estratificado": 2.9302698012894672
         },
         {
           "k": 1000,
-          "entidades_distintas": 374,
+          "entidades_distintas": 427,
           "sancion_aciertos": 0,
-          "sancion_esperados_azar": 0.012075252976549858,
-          "prorroga_precision": 0.081,
-          "prorroga_lift": 3.246036293249456,
-          "prorroga_lift_estratificado": 1.8718746356720375
+          "sancion_esperados_azar": 0.0,
+          "prorroga_precision": 0.197,
+          "prorroga_lift": 1.4117344118417605,
+          "prorroga_lift_estratificado": 1.6824532086371613
         },
         {
           "k": 10000,
-          "entidades_distintas": 1656,
-          "sancion_aciertos": 1,
-          "sancion_esperados_azar": 0.12075252976549858,
-          "prorroga_precision": 0.0661,
-          "prorroga_lift": 2.6489259133801117,
-          "prorroga_lift_estratificado": 1.4662558122738965
+          "entidades_distintas": 1765,
+          "sancion_aciertos": 0,
+          "sancion_esperados_azar": 0.0,
+          "prorroga_precision": 0.1621,
+          "prorroga_lift": 1.1616352698454282,
+          "prorroga_lift_estratificado": 1.29188988331462
         }
       ],
-      "reglas_v2_div": [
+      "reglas_div": [
         {
           "k": 100,
-          "entidades_distintas": 57,
+          "entidades_distintas": 76,
           "sancion_aciertos": 0,
-          "sancion_esperados_azar": 0.0012075252976549858,
-          "prorroga_precision": 0.1,
-          "prorroga_lift": 4.007452213888217,
-          "prorroga_lift_estratificado": 1.7481605387243153
+          "sancion_esperados_azar": 0.0,
+          "prorroga_precision": 0.17,
+          "prorroga_lift": 1.218247969609641,
+          "prorroga_lift_estratificado": 1.1520837958743173
         },
         {
           "k": 1000,
-          "entidades_distintas": 385,
+          "entidades_distintas": 401,
           "sancion_aciertos": 0,
-          "sancion_esperados_azar": 0.012075252976549858,
-          "prorroga_precision": 0.062,
-          "prorroga_lift": 2.4846203726106943,
-          "prorroga_lift_estratificado": 1.3687989866996215
+          "sancion_esperados_azar": 0.0,
+          "prorroga_precision": 0.171,
+          "prorroga_lift": 1.2254141341367566,
+          "prorroga_lift_estratificado": 1.1691513904466742
         },
         {
           "k": 10000,
-          "entidades_distintas": 1426,
-          "sancion_aciertos": 1,
-          "sancion_esperados_azar": 0.12075252976549858,
-          "prorroga_precision": 0.0441,
-          "prorroga_lift": 1.7672864263247037,
-          "prorroga_lift_estratificado": 1.4490430658336537
+          "entidades_distintas": 1750,
+          "sancion_aciertos": 0,
+          "sancion_esperados_azar": 0.0,
+          "prorroga_precision": 0.1698,
+          "prorroga_lift": 1.216814736704218,
+          "prorroga_lift_estratificado": 1.075699641379118
         }
       ]
     }
   },
-  "decision_adopcion_test": {
-    "lgbm_prob": {
-      "candidato": "lgbm_prob",
-      "supera_reglas_lift_estratificado": true,
-      "no_pierde_en_sanciones_vs_valor": false,
-      "adoptado": false
+  "decision_adopcion_holdout": {
+    "candidato": "lgbm_exceso",
+    "supera_a": {
+      "reglas": true,
+      "valor_descendente": true
     },
-    "lgbm_exceso": {
-      "candidato": "lgbm_exceso",
-      "supera_reglas_lift_estratificado": true,
-      "no_pierde_en_sanciones_vs_valor": true,
-      "adoptado": true
-    },
-    "riesgo_x_materialidad": {
-      "candidato": "riesgo_x_materialidad",
-      "supera_reglas_lift_estratificado": true,
-      "no_pierde_en_sanciones_vs_valor": false,
-      "adoptado": false
-    },
-    "iforest": {
-      "candidato": "iforest",
-      "supera_reglas_lift_estratificado": false,
-      "no_pierde_en_sanciones_vs_valor": false,
-      "adoptado": false
-    },
-    "lgbm_exceso_div": {
-      "candidato": "lgbm_exceso_div",
-      "supera_reglas_lift_estratificado": true,
-      "no_pierde_en_sanciones_vs_valor": false,
-      "adoptado": false
-    },
-    "riesgo_x_materialidad_div": {
-      "candidato": "riesgo_x_materialidad_div",
-      "supera_reglas_lift_estratificado": true,
-      "no_pierde_en_sanciones_vs_valor": true,
-      "adoptado": true
-    }
+    "holdout_usado": true,
+    "adoptado": false
   },
   "shap_global_top15": [
     {
       "feature": "duracion_pactada_dias",
       "descripcion": "Duración pactada",
-      "shap_medio_abs": 0.3860479352356402
+      "shap_medio_abs": 0.37811033836043806
     },
     {
       "feature": "departamento",
       "descripcion": "Departamento",
-      "shap_medio_abs": 0.37538837419259596
+      "shap_medio_abs": 0.3623197545774847
     },
     {
       "feature": "modalidad_grupo",
       "descripcion": "Modalidad",
-      "shap_medio_abs": 0.33865357859488343
-    },
-    {
-      "feature": "log_valor",
-      "descripcion": "Valor del contrato",
-      "shap_medio_abs": 0.31786728492463573
+      "shap_medio_abs": 0.3216654656584756
     },
     {
       "feature": "sector",
       "descripcion": "Sector",
-      "shap_medio_abs": 0.2582133162038709
-    },
-    {
-      "feature": "valor_vs_pares_log10",
-      "descripcion": "Valor frente a contratos similares",
-      "shap_medio_abs": 0.1773619099313898
-    },
-    {
-      "feature": "ent_tasa_directa_previa",
-      "descripcion": "Tasa histórica de contratación directa de la entidad",
-      "shap_medio_abs": 0.17101528800324756
+      "shap_medio_abs": 0.18655252824582988
     },
     {
       "feature": "mes_firma",
       "descripcion": "Mes de firma",
-      "shap_medio_abs": 0.1399609124445189
+      "shap_medio_abs": 0.1787862937040829
     },
     {
-      "feature": "dias_a_restriccion",
-      "descripcion": "Días hasta una restricción electoral",
-      "shap_medio_abs": 0.1267426820368645
+      "feature": "ent_tasa_directa_previa",
+      "descripcion": "Tasa histórica de contratación directa de la entidad",
+      "shap_medio_abs": 0.16163225203375084
     },
     {
-      "feature": "ent_prev_n",
-      "descripcion": "Contratos previos de la entidad",
-      "shap_medio_abs": 0.12495345419331184
-    },
-    {
-      "feature": "proveedor_tipo",
-      "descripcion": "Tipo de proveedor",
-      "shap_medio_abs": 0.11844108779264713
-    },
-    {
-      "feature": "tipo_contrato",
-      "descripcion": "Tipo de contrato",
-      "shap_medio_abs": 0.10760728044204587
+      "feature": "log_valor",
+      "descripcion": "Valor del contrato",
+      "shap_medio_abs": 0.1562094205370787
     },
     {
       "feature": "unspsc_segmento",
       "descripcion": "Segmento UNSPSC",
-      "shap_medio_abs": 0.10731762329673593
+      "shap_medio_abs": 0.09548647596187558
     },
     {
-      "feature": "dias_firma_a_inicio",
-      "descripcion": "Días entre firma e inicio",
-      "shap_medio_abs": 0.09303749232058542
+      "feature": "ent_prev_n",
+      "descripcion": "Contratos de la entidad en 12 meses",
+      "shap_medio_abs": 0.09520501403483392
+    },
+    {
+      "feature": "tipo_contrato",
+      "descripcion": "Tipo de contrato",
+      "shap_medio_abs": 0.09465730264477178
+    },
+    {
+      "feature": "proveedor_tipo",
+      "descripcion": "Tipo de proveedor",
+      "shap_medio_abs": 0.08828438430490311
+    },
+    {
+      "feature": "valor_vs_pares_log10",
+      "descripcion": "Valor frente a contratos similares",
+      "shap_medio_abs": 0.07019880098239642
+    },
+    {
+      "feature": "inicio_antes_de_firma",
+      "descripcion": "Inicio antes de la firma",
+      "shap_medio_abs": 0.04281935925058484
+    },
+    {
+      "feature": "entidad_territorial",
+      "descripcion": "Entidad territorial",
+      "shap_medio_abs": 0.039207534066799055
     },
     {
       "feature": "cuota_proveedor_previa",
       "descripcion": "Cuota previa del proveedor en la entidad",
-      "shap_medio_abs": 0.08198036068638224
+      "shap_medio_abs": 0.020156660545882735
     }
   ]
 }

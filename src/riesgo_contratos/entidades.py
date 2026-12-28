@@ -86,7 +86,7 @@ def main() -> int:
     if not path.exists():
         logger.error("No existe %s. Ejecuta primero riesgo_contratos.score", path)
         return 1
-    rep = reporte_entidades(pl.read_parquet(path), corte=settings.holdout_end)
+    rep = reporte_entidades(pl.read_parquet(path), corte=settings.s1_2026_corte)
     write_atomic(rep, settings.serving_dir / "entidades.parquet")
 
     out_dir = settings.reports_dir / "entidades"

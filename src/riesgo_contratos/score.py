@@ -17,9 +17,10 @@ Uso:
 
 from __future__ import annotations
 
+import json
 import logging
-import shutil
 import sys
+from dataclasses import asdict
 
 import numpy as np
 import polars as pl
@@ -27,7 +28,7 @@ import polars as pl
 from .artifacts import ArtifactError, ModelArtifacts
 from .config import Settings
 from .evaluation import ESTRATO, tramo_duracion
-from .model import ETIQUETAS_FEATURES, a_matriz
+from .model import CANDIDATO, ETIQUETAS_FEATURES, a_matriz
 from .privacy import SaltMissingError, seudonimizar_proveedores
 from .rules import aplicar_reglas
 from .storage import META_FILE, write_atomic
@@ -98,8 +99,12 @@ def puntuar(df: pl.DataFrame, art: ModelArtifacts) -> pl.DataFrame:
 def main() -> int:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     settings = Settings()
+    # Un modelo solo ordena la lista si pasó su criterio de adopción (model.py lo guarda en
+    # models/). Si no, manda el ranking por reglas y el puntaje del candidato es experimental.
+    adoptado = (settings.models_dir / META_FILE).exists()
+    origen = settings.models_dir if adoptado else settings.models_dir / "candidato"
     try:
-        art = ModelArtifacts.load(settings.models_dir)
+        art = ModelArtifacts.load(origen)
     except ArtifactError as exc:
         logger.error("%s", exc)
         return 1
@@ -113,9 +118,14 @@ def main() -> int:
         return 1
 
     write_atomic(servicio, settings.serving_dir / "contratos.parquet")
-    shutil.copy(settings.models_dir / META_FILE, settings.serving_dir / META_FILE)
-    logger.info("Tabla de consulta -> %s (%d contratos, modelo %s)", settings.serving_dir,
-                servicio.height, art.metadata.version)
+    ranking = CANDIDATO if adoptado else "reglas"
+    (settings.serving_dir / META_FILE).write_text(
+        json.dumps(asdict(art.metadata) | {"ranking_principal": ranking}, ensure_ascii=False,
+                   indent=2),
+        encoding="utf-8",
+    )
+    logger.info("Tabla de consulta -> %s (%d contratos, modelo %s, ranking por %s)",
+                settings.serving_dir, servicio.height, art.metadata.version, ranking)
     return 0
 
 

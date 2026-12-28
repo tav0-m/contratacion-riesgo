@@ -2,8 +2,8 @@
 
 No existe una etiqueta de corrupción. Se usan dos etiquetas débiles, con sus limitaciones
 explícitas:
-- y_sancion: el contrato tiene una multa/sanción/cláusula penal registrada en SECOP II (se
-  excluyen los "comentarios positivos"). Muy escasa: se reportan aciertos, no tasas.
+- y_sancion: el contrato tiene una multa/sanción/cláusula penal registrada en SECOP II (tipo
+  de sanción "Multa" o "Clausula Penal"). Muy escasa: se reportan aciertos, no tasas.
 - y_prorroga: los días adicionados superan el 50% de la duración pactada. Depende de la
   complejidad del contrato y deriva entre años, por eso se reporta además un lift ESTRATIFICADO:
   aciertos observados / aciertos esperados según la tasa de su estrato (tipo x modalidad) en el
@@ -37,6 +37,9 @@ KS = (100, 1_000, 10_000)
 ESTRATO = ("tipo_contrato", "modalidad_grupo", "tramo_duracion")
 TRAMOS_DURACION = [30, 90, 180]
 MAX_POR_ENTIDAD = 20
+# No se usa la columna `tipo` (comentarios positivos/negativos): la fuente invirtió su significado
+# entre septiembre y diciembre de 2026.
+SANCIONES = ("Clausula Penal", "Multa")
 SEED = 42
 
 
@@ -50,7 +53,10 @@ def tramo_duracion(expr: pl.Expr) -> pl.Expr:
 
 def etiquetas(df: pl.DataFrame, sanciones: pl.DataFrame) -> pl.DataFrame:
     sancionados = (
-        sanciones.filter(pl.col("tipo") != "Comentarios positivos")["id_contrato"].unique().implode()
+        sanciones.filter(
+            pl.col("tipo_de_sancion").is_in(SANCIONES)
+            & ~pl.col("estado").str.contains("Rechazado|Borrador")
+        )["id_contrato"].unique().implode()
     )
     return df.with_columns(
         tramo_duracion(pl.col("duracion_pactada_dias")).alias("tramo_duracion"),

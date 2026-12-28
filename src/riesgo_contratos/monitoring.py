@@ -120,9 +120,9 @@ def plot_heatmap(psi: pl.DataFrame, out: Path, top: int = 12) -> None:
     title(
         fig,
         "Drift frente al mismo mes de 2024: PSI del score y de las variables más inestables",
-        "PSI > 0,25 = cambio relevante. 2025 es estable; desde enero de 2026 el drift es "
-        "generalizado, coincidiendo con la Ley\nde Garantías (contratación directa prohibida desde "
-        "el 31-ene-2026). El monitoreo lo habría detectado el primer mes.",
+        "PSI > 0,25 = cambio relevante. El score es estable en 2025, cambia entre febrero y junio de "
+        "2026 y se normaliza en julio:\ncoincide con la Ley de Garantías (contratación directa "
+        "prohibida del 31-ene al 21-jun).",
     )
     ax.imshow(valores, aspect="auto", cmap=cmap, norm=norm)
     for i in range(valores.shape[0]):

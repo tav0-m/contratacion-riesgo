@@ -52,9 +52,14 @@ $log = Join-Path $logs ("pipeline_{0:yyyyMMdd_HHmmss}.log" -f (Get-Date))
 
 Push-Location $repo
 try {
-    & $python -m riesgo_contratos.pipeline --actualizar *>&1 | Tee-Object -FilePath $log
+    # Python escribe sus logs en stderr. Con 'Stop', Windows PowerShell 5.1 toma la primera línea
+    # como error y aborta; el resultado real lo da el código de salida.
+    $ErrorActionPreference = 'Continue'
+    & $python -m riesgo_contratos.pipeline --actualizar 2>&1 | ForEach-Object { "$_" } |
+        Tee-Object -FilePath $log
     $codigo = $LASTEXITCODE
 } finally {
+    $ErrorActionPreference = 'Stop'
     Pop-Location
 }
 

@@ -2,6 +2,7 @@ import json
 import subprocess
 import sys
 from datetime import date
+from types import SimpleNamespace
 
 import lightgbm as lgb
 import numpy as np
@@ -107,7 +108,7 @@ def _servicio(n_e1_prorroga: int) -> pl.DataFrame:
             filas.append({
                 "codigo_entidad": e, "nombre_entidad": e, "departamento": "D", "orden": "Nacional",
                 "anio_firma": 2024, "tipo_contrato": "t", "modalidad_grupo": "directa",
-                "tramo_duracion": "31-90", "fecha_fin": date(2024, 6, 1),
+                "tramo_duracion": "31-90", "fecha_fin_original": date(2024, 6, 1),
                 "duracion_pactada_dias": 60.0, "dias_adicionados": 45 if i < n_pr else 0,
                 "valor_fiable": 1.0, "score_exceso": 1.0, "percentil_exceso": 50.0,
                 "score_reglas": 0,
@@ -127,7 +128,7 @@ def test_prorroga_sistematica_requiere_evidencia_fuerte():
 
 
 def test_contratos_no_terminados_no_cuentan():
-    df = _servicio(60).with_columns(pl.lit(date(2026, 1, 1)).alias("fecha_fin"))
+    df = _servicio(60).with_columns(pl.lit(date(2026, 1, 1)).alias("fecha_fin_original"))
     rep = reporte_entidades(df, corte=date(2024, 12, 31))
     assert rep["contratos_observables"].null_count() == rep.height
 
@@ -243,3 +244,11 @@ def test_puntuar_razones_solo_top_y_orden_estable():
 def a_matriz_desde(df: pl.DataFrame) -> np.ndarray:
     from riesgo_contratos.model import a_matriz
     return a_matriz(df, _metadata().categorias)
+
+
+def test_pipeline_no_arranca_sin_disco(monkeypatch):
+    from riesgo_contratos import pipeline
+
+    monkeypatch.setattr(pipeline.shutil, "disk_usage", lambda _: SimpleNamespace(free=1e9))
+    monkeypatch.setattr(pipeline, "ejecutar", lambda *_: pytest.fail("no debía ejecutar pasos"))
+    assert pipeline.main([]) == 1

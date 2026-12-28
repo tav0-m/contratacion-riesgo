@@ -43,7 +43,8 @@ class Contrato(BaseModel):
     departamento: str | None
     modalidad_grupo: str | None
     tipo_contrato: str | None
-    valor_contrato: float | None
+    valor_contrato: float | None  # el registrado hoy; puede incluir adiciones
+    valor_original: float | None = None  # precio base previo a la firma: el que usa el modelo
     proveedor_tipo: str | None
     documento_proveedor: str | None
     nombre_proveedor: str | None

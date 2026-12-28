@@ -43,7 +43,7 @@ def poisson_ic95(observado: pl.Series) -> tuple[pl.Series, pl.Series]:
 
 
 def reporte_entidades(servicio: pl.DataFrame, corte: date) -> pl.DataFrame:
-    obs = servicio.filter(pl.col("fecha_fin") <= corte).with_columns(
+    obs = servicio.filter(pl.col("fecha_fin_original") <= corte).with_columns(
         ((pl.col("dias_adicionados").fill_null(0) / pl.col("duracion_pactada_dias")) > 0.5)
         .fill_null(False).cast(pl.Float64).alias("y")
     ).with_columns(pl.col("y").mean().over("anio_firma", *ESTRATO).alias("esperado"))

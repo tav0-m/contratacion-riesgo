@@ -1,6 +1,6 @@
 """Orquestador del pipeline completo, con corte ante el primer paso fallido.
 
-Pasos en orden: [ingesta] -> clean -> quality -> features -> evaluation -> [model] -> score ->
+Pasos en orden: [ingesta de contratos, procesos y sanciones] -> clean -> quality -> features -> evaluation -> [model] -> score ->
 entidades -> monitoring. Un check de calidad con severidad "error" detiene todo lo posterior.
 
 Uso:
@@ -14,10 +14,15 @@ from __future__ import annotations
 import argparse
 import importlib
 import logging
+import shutil
 import sys
 import time
+from pathlib import Path
 
 logger = logging.getLogger("riesgo_contratos.pipeline")
+
+# Archivos temporales más el crecimiento del archivo de paginación de Windows con poca RAM.
+MIN_DISCO_GB = 4.0
 
 PASOS_BASE = ["clean", "quality", "features", "evaluation"]
 PASOS_SERVICIO = ["score", "entidades", "monitoring"]
@@ -50,16 +55,23 @@ def main(argv: list[str] | None = None) -> int:
     elif args.actualizar:
         plan.append(("ingest", ["--actualizar"]))
     if args.ingesta or args.actualizar:
+        plan.append(("ingest_procesos", ["--actualizar"]))
         plan.append(("ingest_sanciones", None))
     plan += [(p, None) for p in PASOS_BASE]
     if args.reentrenar:
         plan.append(("model", None))
     plan += [(p, None) for p in PASOS_SERVICIO]
 
+    libre_gb = shutil.disk_usage(Path.cwd()).free / 1e9
+    if libre_gb < MIN_DISCO_GB:
+        logger.error("Solo hay %.1f GB libres y se necesitan %.0f: libera espacio antes de seguir",
+                     libre_gb, MIN_DISCO_GB)
+        return 1
+
     for paso, paso_argv in plan:
         codigo = ejecutar(paso, paso_argv)
         # ingest devuelve 2 si algún mes no cuadró con la API: se avisa pero no se detiene.
-        if codigo not in (0, None) and not (paso == "ingest" and codigo == 2):
+        if codigo not in (0, None) and not (paso.startswith("ingest") and codigo == 2):
             logger.error("Pipeline detenido en '%s' (código %s)", paso, codigo)
             return 1
     logger.info("Pipeline completo")

@@ -42,7 +42,8 @@ PERCENTIL_RAZONES = 95.0
 COLUMNAS_SERVICIO = (
     "id_contrato", "fecha_firma", "anio_firma", "mes_firma", "codigo_entidad", "nombre_entidad",
     "departamento", "orden", "entidad_territorial", "modalidad_grupo", "tipo_contrato",
-    "valor_contrato", "valor_fiable", "duracion_pactada_dias", "fecha_fin", "proveedor_tipo",
+    "valor_contrato", "valor_original", "valor_fiable", "duracion_pactada_dias",
+    "fecha_fin_original", "proveedor_tipo",
     "proveedor_persona_natural", "documento_proveedor", "nombre_proveedor", "score_prob",
     "score_exceso", "percentil_exceso", "score_reglas", "razones_reglas", "razones_modelo",
     "dias_adicionados", "tramo_duracion", "modelo_version",

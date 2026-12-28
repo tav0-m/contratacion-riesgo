@@ -5,7 +5,8 @@ import pytest
 from helpers import raw_row, run
 
 from riesgo_contratos.evaluation import diversificar, etiquetas, metricas_top_k
-from riesgo_contratos.features import build_features, prior_cumulative
+from riesgo_contratos.features import build_features, prior_window
+from riesgo_contratos.ingest_procesos import COLUMNS as PROCESO_COLUMNS
 from riesgo_contratos.privacy import SaltMissingError, pseudonimo, seudonimizar_proveedores
 from riesgo_contratos.rules import REGLAS, aplicar_reglas
 
@@ -16,6 +17,7 @@ TRAIN_END = date(2024, 12, 31)
 def contrato(i: int, fecha: str, **kw: str | None) -> dict:
     base = {
         "id_contrato": f"C{i}",
+        "proceso_de_compra": f"P{i}",
         "fecha_de_firma": f"{fecha}T00:00:00.000",
         "fecha_de_inicio_del_contrato": f"{fecha}T00:00:00.000",
         "codigo_entidad": "E1",
@@ -26,14 +28,65 @@ def contrato(i: int, fecha: str, **kw: str | None) -> dict:
     return raw_row(**base)
 
 
-def features(rows: list[dict]) -> pl.DataFrame:
-    return build_features(run(rows), WARMUP_END, TRAIN_END).sort("id_contrato")
+def proceso(contrato_raw: dict, **kw: str | None) -> dict:
+    """Proceso con las mismas condiciones que el contrato, salvo que se indique otra cosa."""
+    cantidad, unidad = contrato_raw["duraci_n_del_contrato"].split(" ")
+    base = {"id_del_portafolio": contrato_raw["proceso_de_compra"],
+            "precio_base": contrato_raw["valor_del_contrato"], "duracion": cantidad,
+            "unidad_de_duracion": unidad, "respuestas_al_procedimiento": "0",
+            "proveedores_unicos_con": "0", "adjudicado": "No",
+            "fecha_de_publicacion_del": contrato_raw["fecha_de_firma"]}
+    return base | kw
+
+
+def features(rows: list[dict], procesos: list[dict] | None = None) -> pl.DataFrame:
+    if procesos is None:
+        procesos = [proceso(r) for r in rows]
+    lf = pl.LazyFrame(procesos, schema=dict.fromkeys(PROCESO_COLUMNS, pl.String))
+    return build_features(run(rows), lf, WARMUP_END, TRAIN_END).sort("id_contrato")
+
+
+def test_prorroga_no_altera_las_features():
+    """SECOP reescribe valor, duración y fecha de fin al prorrogar: nada de eso debe entrar."""
+    original = contrato(1, "2024-03-01", valor_del_contrato="10000000",
+                        duraci_n_del_contrato="4 Mes(es)")
+    prorrogado = original | {"valor_del_contrato": "20000000", "duraci_n_del_contrato": "8 Mes(es)",
+                             "fecha_de_fin_del_contrato": "2024-12-31T00:00:00.000",
+                             "dias_adicionados": "120", "estado_contrato": "Modificado"}
+    p = [proceso(original)]
+    antes, despues = features([original], p), features([prorrogado], p)
+    solo_registro = ["valor_contrato", "dias_adicionados"]
+    assert antes.drop(solo_registro).equals(despues.drop(solo_registro))
+    assert despues["valor_fiable"][0] == 10_000_000
+    assert despues["duracion_pactada_dias"][0] == pytest.approx(4 * 30.4375)
+
+
+def test_sin_proceso_queda_nulo_en_vez_de_usar_el_contrato():
+    df = features([contrato(1, "2024-03-01")], procesos=[])
+    assert df["valor_fiable"][0] is None and df["duracion_pactada_dias"][0] is None
+
+
+def test_proceso_repetido_usa_el_adjudicado():
+    c = contrato(1, "2024-03-01")
+    df = features([c], [proceso(c, precio_base="1"),
+                        proceso(c, precio_base="7", adjudicado="Si", unidad_de_duracion="día(s)")])
+    assert df.height == 1 and df["valor_original"][0] == 7
+    assert df["duracion_pactada_dias"][0] == 2
+
+
+def test_historial_solo_cuenta_12_meses():
+    df = features([contrato(1, "2024-01-10"), contrato(2, "2025-01-09"), contrato(3, "2025-01-10")])
+    # El de 2025-01-09 ve al de hace 365 días; el del día siguiente ya no, pero ve al anterior.
+    assert df["prov_prev_n"].to_list() == [0, 1, 1]
+    lejos = features([contrato(1, "2024-01-10"), contrato(2, "2025-06-01")])
+    assert lejos["prov_prev_n"].to_list() == [0, 0]
+    assert lejos["proveedor_nuevo"].to_list() == [True, True]
 
 
 # --- Anti-fuga -----------------------------------------------------------------------------
 
 
-def test_prior_cumulative_excluye_mismo_dia_y_futuro():
+def test_prior_window_excluye_mismo_dia_y_futuro():
     lf = pl.LazyFrame(
         {
             "k": ["a", "a", "a", "a", "b"],
@@ -47,7 +100,7 @@ def test_prior_cumulative_excluye_mismo_dia_y_futuro():
             "v": [1, 1, 5, 7, 100],
         }
     )
-    out = prior_cumulative(lf, ["k"], {"n": pl.len(), "v": pl.col("v").sum()}, prefix="p_")
+    out = prior_window(lf, ["k"], {"n": pl.len(), "v": pl.col("v").sum()}, prefix="p_")
     got = out.collect().sort("k", "fecha_firma")
     assert got.filter(pl.col("k") == "a")["p_n"].to_list() == [0, 2, 3]
     assert got.filter(pl.col("k") == "a")["p_v"].to_list() == [0, 2, 7]

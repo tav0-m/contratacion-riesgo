@@ -6,10 +6,8 @@ el año completo casi todo mes parecería "drift".
 
 Variables excluidas de la regla de alerta (se reportan, pero no disparan alertas):
 - Calendario (mes_firma): constante dentro de cada mes por definición.
-- Drift por construcción: los acumulados históricos (crecen con el tiempo) y dias_a_restriccion
-  (distancia a fechas fijas). Este último es un DEFECTO CONOCIDO del modelo v1: funciona como
-  índice de tiempo. Corrección candidata para v2: truncarlo (p. ej. a 90 días), evaluada con un
-  holdout nuevo, no con el ya usado.
+- dias_a_restriccion: solo tiene valor en los 90 días previos a una elección, así que cambia
+  con el calendario electoral.
 
 PSI (Population Stability Index) = sum((a - e) * ln(a / e)) sobre bins definidos en la
 referencia. Umbrales de uso común: < 0,10 estable; 0,10–0,25 vigilar; > 0,25 cambio relevante.
@@ -49,7 +47,7 @@ EPS = 1e-4
 BINS = 10
 UMBRAL_VIGILAR = 0.10
 UMBRAL_ALERTA = 0.25
-NO_ALERTA = {"mes_firma", "dias_a_restriccion", "ent_prev_n", "par_prev_n", "prov_prev_n"}
+NO_ALERTA = {"mes_firma", "dias_a_restriccion"}
 # Rampa secuencial azul de la paleta de referencia (claro -> oscuro).
 RAMPA = ["#cde2fb", "#9ec5f4", "#6da7ec", "#3987e5", "#256abf", "#184f95", "#0d366b"]
 

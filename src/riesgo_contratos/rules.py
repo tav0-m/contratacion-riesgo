@@ -10,6 +10,9 @@ limpia en el holdout 2026):
   ni a entidades públicas.
 - "directa con valor atípico" excluye convenios con entidades públicas.
 - nueva regla: contratos gemelos (misma entidad, proveedor, valor y día).
+
+v3: mismas reglas, pero sobre el valor original del proceso (ver features.py) y con historial de
+12 meses. "Proveedor nuevo" pasa a significar sin contratos en los últimos 12 meses.
 """
 
 from __future__ import annotations
@@ -27,7 +30,7 @@ class Regla:
     condicion: pl.Expr
 
 
-REGLAS_VERSION = "v2"
+REGLAS_VERSION = "v3"
 
 _NO_PUBLICA = pl.col("proveedor_tipo") != "entidad_publica"
 
@@ -44,7 +47,7 @@ REGLAS: tuple[Regla, ...] = (
     ),
     Regla(
         "proveedor_nuevo_valor_alto",
-        "Proveedor sin contratos previos en SECOP II que gana un contrato sobre el p90 de sus pares",
+        "Proveedor sin contratos en los últimos 12 meses que gana un contrato sobre el p90 de sus pares",
         pl.col("proveedor_nuevo")
         & pl.col("valor_sobre_p90_pares")
         & pl.col("proveedor_tipo").is_in(["persona_juridica", "persona_natural"]),

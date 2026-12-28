@@ -58,28 +58,31 @@ def test_rank_pct():
     assert out["v"].to_list() == [0.25, 0.75, 0.5, 1.0]
 
 
-def _filas(lift_1k: float, lift_10k: float, sanciones_10k: int) -> list[dict]:
+def _filas(lift_1k: float, lift_10k: float) -> list[dict]:
     return [
-        {"k": 1_000, "prorroga_lift_estratificado": lift_1k, "sancion_aciertos": 0},
-        {"k": 10_000, "prorroga_lift_estratificado": lift_10k, "sancion_aciertos": sanciones_10k},
+        {"k": 1_000, "prorroga_lift_estratificado": lift_1k},
+        {"k": 10_000, "prorroga_lift_estratificado": lift_10k},
     ]
 
 
 @pytest.mark.parametrize(
     ("modelo", "adoptado"),
     [
-        (_filas(2.0, 2.0, 7), True),
-        (_filas(2.0, 1.5, 7), False),  # no supera a reglas en @10.000
-        (_filas(2.0, 2.0, 6), False),  # pierde en sanciones contra "más caros primero"
+        (_filas(2.0, 2.0), True),
+        (_filas(2.0, 1.7), False),  # no supera a las reglas @10.000
+        (_filas(1.8, 2.0), False),  # no supera a "más caros primero" @1.000
     ],
 )
 def test_decision_adopcion(modelo, adoptado):
-    test = {
-        "modelo": modelo,
-        "reglas_v2": _filas(1.5, 1.8, 1),
-        "valor_descendente": _filas(0.8, 1.2, 7),
-    }
-    assert decision_adopcion(test, "modelo")["adoptado"] is adoptado
+    holdout = {"lgbm_exceso": modelo, "reglas": _filas(1.5, 1.8),
+               "valor_descendente": _filas(1.9, 1.2)}
+    assert decision_adopcion(holdout)["adoptado"] is adoptado
+
+
+def test_no_usa_variables_que_secop_reescribe():
+    prohibidas = {"valor_contrato", "fecha_fin", "fecha_inicio", "dias_firma_a_inicio", "prorrogable",
+                  "destino_gasto", "origen_recursos", "dias_adicionados", "estado_contrato"}
+    assert not prohibidas & set(FEATURES)
 
 
 def test_lgbm_aprende_senal_y_shap_la_explica():

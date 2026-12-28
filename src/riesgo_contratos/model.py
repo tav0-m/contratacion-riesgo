@@ -1,27 +1,32 @@
 """Etapa 4: modelos de riesgo comparados contra reglas y baselines ingenuos.
 
-Diseño pre-registrado (escrito ANTES de ver resultados):
+v2. La v1 tenía fuga de información: usaba el valor y la duración del contrato, que SECOP reescribe
+cuando hay prórroga. La v2 usa las condiciones originales del proceso (ver features.py).
+
+Diseño pre-registrado (escrito el 28-dic-2026, ANTES de ver resultados de v2):
 
 Particiones temporales (fecha de firma):
-    train   2024           entrenamiento (2023 es solo historia para las features)
-    valid   2025-S1        early stopping y selección de hiperparámetros
-    test    2025-S2        comparación entre rankings
-    holdout 2026-S1        confirmación final; solo contratos con fin original <= 2026-06-30
-                           para limitar la censura de la etiqueta de prórroga
+    train    2024          entrenamiento (2023 es solo historia para las features)
+    valid    2025-S1       early stopping y selección de hiperparámetros
+    test     2025-S2       informativo: ya se miró muchas veces durante la v1
+    s1_2026  2026-S1       informativo: fue el holdout de v1 (Ley de Garantías)
+    holdout  2026 jul-nov  decide la adopción; ningún modelo ni regla se ajustó mirándolo
+
+    s1_2026 y holdout solo incluyen contratos cuyo fin ORIGINAL ya pasó. Filtrar por la fecha de fin
+    registrada excluiría justo a los prorrogados, porque la prórroga la corre.
 
 Modelos:
-    lgbm_prob    LightGBM, P(prórroga > 50% de la duración pactada | datos a la firma)
-    lgbm_exceso  lgbm_prob / tasa esperada de su estrato (tipo x modalidad, suavizada, de train):
-                 riesgo POR ENCIMA de lo normal para ese tipo de contrato
+    lgbm_prob    LightGBM, P(prórroga > 50% de la duración original | datos a la firma)
+    lgbm_exceso  lgbm_prob / tasa esperada de su estrato (tipo x modalidad x duración, suavizada,
+                 de train): riesgo POR ENCIMA de lo normal para ese tipo de contrato
     iforest      Isolation Forest sobre features numéricas (anomalía, sin etiqueta)
     riesgo_x_materialidad
-                 promedio de percentiles de lgbm_exceso y del valor: en auditoría la prioridad
-                 combina probabilidad de irregularidad y monto en juego
+                 promedio de percentiles de lgbm_exceso y del valor
 
-Criterio de adopción: un modelo reemplaza a las reglas como ranking principal solo si en TEST
-    (1) supera a reglas_v2 en lift estratificado @1.000 y @10.000, y
-    (2) no pierde contra valor_descendente en aciertos de sanción @10.000.
-El holdout confirma (o no) la decisión; no se usa para elegir.
+Criterio de adopción (único candidato: lgbm_exceso): se adopta si en el HOLDOUT supera a las reglas
+y a "más caros primero" en lift estratificado @1.000 y @10.000. Las sanciones se reportan, pero no
+deciden: son tan escasas que no distinguen entre rankings.
+Si no se adopta, los artefactos se guardan en models/candidato y no reemplazan al modelo en uso.
 
 Uso:
     python -m riesgo_contratos.model
@@ -47,30 +52,35 @@ import polars as pl
 from sklearn.ensemble import IsolationForest
 from sklearn.metrics import average_precision_score, roc_auc_score
 
-from .artifacts import Metadata, ModelArtifacts
+from .artifacts import MODEL_FILE, TASAS_FILE, Metadata, ModelArtifacts
 from .config import Settings
 from .eda import SERIES_1, SURFACE, TEXT_SECONDARY, miles, setup_style, title
 from .evaluation import ESTRATO, diversificar, etiquetas, metricas_top_k
 from .privacy import SaltMissingError, seudonimizar_proveedores
 from .rules import REGLAS_VERSION, aplicar_reglas
+from .storage import META_FILE
 
 logger = logging.getLogger(__name__)
 
 SEED = 42
 
+CANDIDATO = "lgbm_exceso"
+
+# Excluidas a propósito porque SECOP las modifica más en contratos prorrogados que en el resto:
+# fecha_inicio, prorrogable, destino_gasto y origen_recursos.
 NUMERIC = [
-    "log_valor", "valor_vs_pares_log10", "duracion_pactada_dias", "dias_firma_a_inicio",
+    "log_valor", "valor_vs_pares_log10", "duracion_pactada_dias", "n_ofertas", "n_proponentes",
     "ent_prev_n", "ent_tasa_directa_previa", "cuota_proveedor_previa", "par_prev_n",
     "prov_prev_n", "dias_a_restriccion", "n_gemelos", "mes_firma",
 ]
 BOOLEAN = [
     "modalidad_no_competitiva", "proveedor_nuevo", "firma_fin_de_anio", "inicio_antes_de_firma",
-    "es_pyme", "es_grupo", "prorrogable", "habilita_pago_adelantado", "es_interadministrativo",
+    "es_pyme", "es_grupo", "habilita_pago_adelantado", "es_interadministrativo",
     "entidad_territorial", "flag_valor_no_confiable",
 ]
 CATEGORICAL = [
     "modalidad_grupo", "tipo_contrato", "orden", "sector", "departamento", "unspsc_segmento",
-    "proveedor_tipo", "destino_gasto", "origen_recursos",
+    "proveedor_tipo",
 ]
 FEATURES = NUMERIC + BOOLEAN + CATEGORICAL
 
@@ -78,12 +88,13 @@ ETIQUETAS_FEATURES = {
     "log_valor": "Valor del contrato",
     "valor_vs_pares_log10": "Valor frente a contratos similares",
     "duracion_pactada_dias": "Duración pactada",
-    "dias_firma_a_inicio": "Días entre firma e inicio",
-    "ent_prev_n": "Contratos previos de la entidad",
+    "n_ofertas": "Ofertas recibidas",
+    "n_proponentes": "Proponentes distintos",
+    "ent_prev_n": "Contratos de la entidad en 12 meses",
     "ent_tasa_directa_previa": "Tasa histórica de contratación directa de la entidad",
     "cuota_proveedor_previa": "Cuota previa del proveedor en la entidad",
-    "par_prev_n": "Contratos previos entre entidad y proveedor",
-    "prov_prev_n": "Contratos previos del proveedor",
+    "par_prev_n": "Contratos entre entidad y proveedor en 12 meses",
+    "prov_prev_n": "Contratos del proveedor en 12 meses",
     "dias_a_restriccion": "Días hasta una restricción electoral",
     "n_gemelos": "Contratos gemelos",
     "mes_firma": "Mes de firma",
@@ -93,7 +104,6 @@ ETIQUETAS_FEATURES = {
     "inicio_antes_de_firma": "Inicio antes de la firma",
     "es_pyme": "Proveedor pyme",
     "es_grupo": "Proveedor en grupo",
-    "prorrogable": "Cláusula de prórroga",
     "habilita_pago_adelantado": "Pago adelantado habilitado",
     "es_interadministrativo": "Convenio interadministrativo",
     "entidad_territorial": "Entidad territorial",
@@ -105,8 +115,6 @@ ETIQUETAS_FEATURES = {
     "departamento": "Departamento",
     "unspsc_segmento": "Segmento UNSPSC",
     "proveedor_tipo": "Tipo de proveedor",
-    "destino_gasto": "Destino del gasto",
-    "origen_recursos": "Origen de los recursos",
 }
 
 GRID = [
@@ -140,6 +148,7 @@ class Particiones:
     train: pl.DataFrame
     valid: pl.DataFrame
     test: pl.DataFrame
+    s1_2026: pl.DataFrame
     holdout: pl.DataFrame
 
 
@@ -155,10 +164,17 @@ def particionar(df: pl.DataFrame, s: Settings, sanciones: pl.DataFrame) -> Parti
         train=etiquetas(base.filter(f.is_between(s.warmup_end, s.train_end, closed="right")), sanciones),
         valid=etiquetas(base.filter(f.is_between(s.train_end, s.valid_end, closed="right")), sanciones),
         test=etiquetas(base.filter(f.is_between(s.valid_end, s.test_end, closed="right")), sanciones),
+        s1_2026=etiquetas(
+            base.filter(
+                f.is_between(s.test_end, s.s1_2026_end, closed="right")
+                & (pl.col("fecha_fin_original") <= s.s1_2026_corte)
+            ),
+            sanciones,
+        ),
         holdout=etiquetas(
             base.filter(
-                f.is_between(s.test_end, s.holdout_end, closed="right")
-                & (pl.col("fecha_fin") <= s.holdout_end)
+                f.is_between(s.s1_2026_end, s.holdout_end, closed="right")
+                & (pl.col("fecha_fin_original") <= s.holdout_end)
             ),
             sanciones,
         ),
@@ -258,14 +274,14 @@ def puntuar(
 RANKINGS = {
     # nombre: columnas de orden (descendente). Sufijo "_div": lista diversificada por entidad.
     "valor_descendente": ["valor_fiable"],
-    "reglas_v2": ["score_reglas", "valor_fiable"],
+    "reglas": ["score_reglas", "valor_fiable"],
     "iforest": ["iforest"],
     "lgbm_prob": ["lgbm_prob"],
     "lgbm_exceso": ["lgbm_exceso"],
     "riesgo_x_materialidad": ["riesgo_x_materialidad"],
     "lgbm_exceso_div": ["lgbm_exceso"],
     "riesgo_x_materialidad_div": ["riesgo_x_materialidad"],
-    "reglas_v2_div": ["score_reglas", "valor_fiable"],
+    "reglas_div": ["score_reglas", "valor_fiable"],
 }
 
 
@@ -287,16 +303,15 @@ def metricas_clasificacion(df: pl.DataFrame) -> dict[str, float]:
             "tasa_base": float(y.mean())}
 
 
-def decision_adopcion(test: dict[str, list[dict]], candidato: str) -> dict:
-    """Aplica el criterio pre-registrado sobre las métricas de TEST."""
-    por_k = {n: {f["k"]: f for f in filas} for n, filas in test.items()}
-    c, r, v = por_k[candidato], por_k["reglas_v2"], por_k["valor_descendente"]
-    cond1 = all(
-        c[k]["prorroga_lift_estratificado"] > r[k]["prorroga_lift_estratificado"] for k in (1_000, 10_000)
-    )
-    cond2 = c[10_000]["sancion_aciertos"] >= v[10_000]["sancion_aciertos"]
-    return {"candidato": candidato, "supera_reglas_lift_estratificado": cond1,
-            "no_pierde_en_sanciones_vs_valor": cond2, "adoptado": cond1 and cond2}
+def decision_adopcion(holdout: dict[str, list[dict]], candidato: str = CANDIDATO) -> dict:
+    """Aplica el criterio pre-registrado sobre las métricas del HOLDOUT."""
+    lift = {n: {f["k"]: f["prorroga_lift_estratificado"] for f in filas}
+            for n, filas in holdout.items()}
+    supera = {
+        rival: all(lift[candidato][k] > lift[rival][k] for k in (1_000, 10_000))
+        for rival in ("reglas", "valor_descendente")
+    }
+    return {"candidato": candidato, "supera_a": supera, "adoptado": all(supera.values())}
 
 
 def tabla_markdown(resultados: dict[str, dict[str, list[dict]]]) -> str:
@@ -368,7 +383,7 @@ def plot_shap(importancia: pl.DataFrame, out: Path) -> None:
 
 MUESTRA_COLUMNAS = (
     "id_contrato", "fecha_firma", "nombre_entidad", "departamento", "modalidad_grupo",
-    "tipo_contrato", "valor_contrato", "documento_proveedor", "nombre_proveedor",
+    "tipo_contrato", "valor_contrato", "valor_original", "documento_proveedor", "nombre_proveedor",
     "proveedor_persona_natural", "proveedor_tipo", "lgbm_prob", "lgbm_exceso", "score_reglas",
     "razones",
 )
@@ -383,10 +398,10 @@ def main() -> int:
 
     sanciones = pl.read_parquet(settings.sanciones_raw_path)
     p = particionar(aplicar_reglas(pl.read_parquet(settings.features_path)), settings, sanciones)
-    tamanos = {k: getattr(p, k).height for k in ("train", "valid", "test", "holdout")}
+    tamanos = {k: getattr(p, k).height for k in ("train", "valid", "test", "s1_2026", "holdout")}
     logger.info("Particiones: %s", tamanos)
     if min(tamanos.values()) == 0:
-        logger.error("Alguna partición está vacía; revisa la ingesta (¿falta 2026-S1?).")
+        logger.error("Alguna partición está vacía; revisa la ingesta.")
         return 1
 
     categorias = fit_categorias(p.train)
@@ -395,7 +410,7 @@ def main() -> int:
 
     mlflow.set_tracking_uri(f"sqlite:///{Path('mlflow.db').resolve().as_posix()}")
     mlflow.set_experiment("riesgo_contratos")
-    with mlflow.start_run(run_name=f"etapa4_lgbm_iforest_reglas_{REGLAS_VERSION}"):
+    with mlflow.start_run(run_name=f"v2_lgbm_iforest_reglas_{REGLAS_VERSION}"):
         mlflow.log_params({"reglas_version": REGLAS_VERSION, "n_features": len(FEATURES),
                            **{f"n_{k}": v for k, v in tamanos.items()}})
 
@@ -406,15 +421,11 @@ def main() -> int:
 
         punt = {
             k: puntuar(getattr(p, k), booster, categorias, tasas, global_rate, iforest, medianas)
-            for k in ("valid", "test", "holdout")
+            for k in ("valid", "test", "s1_2026", "holdout")
         }
         clasif = {k: metricas_clasificacion(v) for k, v in punt.items()}
-        rankings = {k: evaluar_rankings(punt[k]) for k in ("test", "holdout")}
-        decisiones = {
-            c: decision_adopcion(rankings["test"], c)
-            for c in ("lgbm_prob", "lgbm_exceso", "riesgo_x_materialidad", "iforest",
-                      "lgbm_exceso_div", "riesgo_x_materialidad_div")
-        }
+        rankings = {k: evaluar_rankings(punt[k]) for k in ("test", "s1_2026", "holdout")}
+        decision = decision_adopcion(rankings["holdout"])
         for periodo, m in clasif.items():
             mlflow.log_metrics({f"{periodo}_{k}": v for k, v in m.items()})
         for periodo, rk in rankings.items():
@@ -438,7 +449,7 @@ def main() -> int:
             "lgbm": {"params": params, "busqueda": historial},
             "clasificacion": clasif,
             "rankings": rankings,
-            "decision_adopcion_test": decisiones,
+            "decision_adopcion_holdout": decision,
             "shap_global_top15": importancia.head(15).to_dicts(),
         }
         (out_dir / "evaluacion.json").write_text(
@@ -447,7 +458,7 @@ def main() -> int:
         tabla = tabla_markdown(rankings)
         (out_dir / "evaluacion.md").write_text(tabla + "\n", encoding="utf-8")
 
-        models_dir = Path("models")
+        models_dir = settings.models_dir if decision["adoptado"] else settings.models_dir / "candidato"
         run_id = mlflow.active_run().info.run_id
         ModelArtifacts(
             booster=booster,
@@ -459,18 +470,18 @@ def main() -> int:
                 tasa_global=global_rate,
                 reglas_version=REGLAS_VERSION,
                 train_end=str(settings.train_end),
-                metricas={"clasificacion": clasif, "decision_test": decisiones},
+                metricas={"clasificacion": clasif, "decision_holdout": decision},
             ),
             tasas=tasas,
         ).save(models_dir)
-        mlflow.log_artifacts(str(models_dir), artifact_path="modelo")
+        for nombre in (MODEL_FILE, META_FILE, TASAS_FILE):
+            mlflow.log_artifact(str(models_dir / nombre), artifact_path="modelo")
         mlflow.log_artifacts(str(out_dir), artifact_path="reportes")
 
-        adoptado = next((c for c, d in decisiones.items() if d["adoptado"]), None)
-        principal = adoptado or "reglas_v2"
+        principal = CANDIDATO if decision["adoptado"] else "reglas"
         # La lista publicada es la operativa: el ranking principal con tope por entidad.
         top = diversificar(
-            punt["test"].sort(RANKINGS[principal], descending=True, nulls_last=True),
+            punt["holdout"].sort(RANKINGS[principal], descending=True, nulls_last=True),
             max_por_entidad=5,
         ).head(50)
         top = top.with_columns(
@@ -480,13 +491,13 @@ def main() -> int:
             seudonimizar_proveedores(
                 top.select(*MUESTRA_COLUMNAS, "razones_modelo"), settings.pseudo_salt
             ).with_columns(pl.col("razones").list.join("; ")).write_csv(
-                out_dir / f"top50_{principal}_div_test.csv"
+                out_dir / f"top50_{principal}_div_holdout.csv"
             )
         except SaltMissingError as exc:
             logger.warning("No se publica la muestra top-50: %s", exc)
 
     logger.info("Clasificación: %s", json.dumps(clasif, indent=1))
-    logger.info("Decisión (test): %s", json.dumps(decisiones, indent=1, ensure_ascii=False))
+    logger.info("Decisión (holdout): %s", json.dumps(decision, indent=1, ensure_ascii=False))
     logger.info("Ranking principal: %s\n%s", principal, tabla)
     return 0
 

@@ -27,7 +27,6 @@ import polars as pl
 from .config import Settings
 from .privacy import SaltMissingError, seudonimizar_proveedores
 from .rules import REGLAS, REGLAS_VERSION, aplicar_reglas
-from .storage import write_atomic
 
 logger = logging.getLogger(__name__)
 
@@ -181,7 +180,6 @@ def main() -> int:
 
     features = pl.read_parquet(settings.features_path)
     scored = aplicar_reglas(features)
-    write_atomic(scored, settings.data_dir / "scores" / "reglas.parquet")
 
     test = etiquetas(
         scored.filter(

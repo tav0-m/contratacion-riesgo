@@ -6,6 +6,10 @@ Regla anti-fuga: cada feature usa solo información disponible en la fecha de fi
 - Estadísticas de pares (mediana y p90 del valor por categoría UNSPSC x modalidad): se ajustan
   solo con contratos hasta `train_end` y se aplican a todo el periodo.
 - No se usan columnas posteriores a la firma (estado, valor pagado, días adicionados...).
+- Valor y duración salen del PROCESO (precio base y duración previos a la firma), no del contrato:
+  SECOP reescribe los del contrato cuando se prorroga (79% cambia de valor y 49% de duración).
+  Si un contrato no cruza con su proceso quedan nulos; usar el valor del contrato filtraría.
+- El historial cuenta los últimos 365 días. Un acumulado sin límite crece siempre y deriva.
 
 Uso:
     python -m riesgo_contratos.features
@@ -19,8 +23,14 @@ from datetime import date
 
 import polars as pl
 
+from .clean import fold
 from .config import Settings
-from .normativa import RESTRICCIONES_ELECTORALES
+from .normativa import (
+    MINIMA_CUANTIA_TOPE_MAX_SMMLV,
+    RESTRICCIONES_ELECTORALES,
+    SMMLV,
+    VALOR_INVEROSIMIL_COP,
+)
 from .storage import write_atomic
 
 logger = logging.getLogger(__name__)
@@ -29,6 +39,22 @@ PEER_KEYS = ("unspsc_familia", "modalidad_grupo")
 MIN_PEERS = 30  # grupos más pequeños caen al nivel "solo modalidad"
 MIN_HISTORIA_ENTIDAD = 20  # contratos previos mínimos para calcular tasas/cuotas de la entidad
 DIAS_PRE_RESTRICCION = 30
+VENTANA_DIAS = 365
+# Más allá, la distancia a una elección solo mide el paso del tiempo.
+MAX_DIAS_A_RESTRICCION = 90
+MIN_COBERTURA_PROCESOS = 0.9
+
+UNIDAD_PROCESO_DIAS = {"hora": 1 / 24, "dia": 1.0, "semana": 7.0, "mes": 30.4375, "ano": 365.25}
+
+# Columnas de staging que se usan; los textos largos (objeto, descripción) quedan fuera.
+COLUMNAS_STAGING = (
+    "id_contrato", "id_proceso", "nombre_entidad", "nit_entidad", "codigo_entidad",
+    "documento_proveedor", "nombre_proveedor", "departamento", "orden", "sector", "tipo_contrato",
+    "fecha_firma", "fecha_inicio", "valor_contrato", "es_grupo", "es_pyme",
+    "habilita_pago_adelantado", "dias_adicionados", "modalidad_grupo", "dias_firma_a_inicio",
+    "unspsc_segmento", "unspsc_familia", "proveedor_persona_natural", "es_interadministrativo",
+    "entidad_territorial", "anio_firma", "mes_firma", "modalidad_no_competitiva",
+)
 
 
 def valid_provider(expr: pl.Expr) -> pl.Expr:
@@ -36,11 +62,30 @@ def valid_provider(expr: pl.Expr) -> pl.Expr:
     return pl.when(expr.str.contains(r"^\d{5,}$")).then(expr).otherwise(None)
 
 
-def prior_cumulative(
+def condiciones_originales(procesos: pl.LazyFrame) -> pl.LazyFrame:
+    """Una fila por proceso con el precio, la duración y la competencia previos a la firma."""
+    num = lambda c: pl.col(c).cast(pl.Float64, strict=False)
+    unidad = fold(pl.col("unidad_de_duracion")).str.extract(r"^([a-z]+)", 1)
+    return (
+        procesos.sort("adjudicado", "fecha_de_publicacion_del", descending=True, nulls_last=True)
+        .unique("id_del_portafolio", keep="first", maintain_order=True)
+        .select(
+            pl.col("id_del_portafolio").alias("id_proceso"),
+            num("precio_base").alias("valor_original"),
+            (num("duracion") * unidad.replace_strict(
+                UNIDAD_PROCESO_DIAS, default=None, return_dtype=pl.Float64))
+            .alias("duracion_original_dias"),
+            num("respuestas_al_procedimiento").alias("n_ofertas"),
+            num("proveedores_unicos_con").alias("n_proponentes"),
+        )
+    )
+
+
+def prior_window(
     lf: pl.LazyFrame, keys: list[str], aggs: dict[str, pl.Expr], prefix: str,
-    date_col: str = "fecha_firma",
+    date_col: str = "fecha_firma", dias: int = VENTANA_DIAS,
 ) -> pl.LazyFrame:
-    """Acumulados por grupo con información estrictamente anterior a cada fecha.
+    """Sumas por grupo en los `dias` anteriores a cada fecha, sin contar el mismo día.
 
     Devuelve una fila por (keys, fecha) con columnas `{prefix}{nombre}` para unir de vuelta.
     """
@@ -50,18 +95,28 @@ def prior_cumulative(
         .agg(**aggs)
         .sort([*keys, date_col])
     )
-    return daily.select(
-        *keys,
-        date_col,
-        *[(pl.col(c).cum_sum().over(keys) - pl.col(c)).alias(f"{prefix}{c}") for c in aggs],
+    acum = daily.with_columns([pl.col(c).cum_sum().over(keys).alias(f"_a_{c}") for c in aggs])
+    # Lo acumulado hasta el día anterior al inicio de la ventana se resta.
+    antes = acum.select(*keys, pl.col(date_col).alias("_f"), *[f"_a_{c}" for c in aggs]).sort("_f")
+    return (
+        acum.with_columns(pl.col(date_col).dt.offset_by(f"-{dias + 1}d").alias("_corte"))
+        .sort("_corte")
+        .join_asof(antes, left_on="_corte", right_on="_f", by=keys, suffix="_antes",
+                   check_sortedness=False)
+        .select(
+            *keys,
+            date_col,
+            *[(pl.col(f"_a_{c}") - pl.col(c) - pl.col(f"_a_{c}_antes").fill_null(0))
+              .alias(f"{prefix}{c}") for c in aggs],
+        )
     )
 
 
 def fit_peer_stats(train: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
     """Mediana y p90 de log10(valor) por pares, ajustados solo con datos de entrenamiento."""
     base = train.filter(
-        ~pl.col("flag_valor_no_confiable") & (pl.col("valor_contrato") > 0)
-    ).with_columns(pl.col("valor_contrato").log10().alias("log_valor"))
+        ~pl.col("flag_valor_no_confiable") & (pl.col("valor_original") > 0)
+    ).with_columns(pl.col("valor_original").log10().alias("log_valor"))
 
     def stats(keys: list[str]) -> pl.DataFrame:
         return base.group_by(keys).agg(
@@ -76,13 +131,14 @@ def fit_peer_stats(train: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
 
 
 def dias_a_restriccion(fecha: pl.Expr, territorial: pl.Expr, directa: pl.Expr) -> pl.Expr:
-    """Días desde la firma hasta el inicio de la próxima restricción electoral aplicable."""
+    """Días hasta la próxima restricción electoral aplicable; null si falta más de 90 días."""
     candidates = []
     for r in RESTRICCIONES_ELECTORALES:
         aplica = territorial if r.solo_territoriales else directa
         dias = (pl.lit(r.inicio) - fecha).dt.total_days()
         candidates.append(pl.when(aplica & (dias > 0)).then(dias))
-    return pl.min_horizontal(candidates)
+    proxima = pl.min_horizontal(candidates)
+    return pl.when(proxima <= MAX_DIAS_A_RESTRICCION).then(proxima)
 
 
 def nit9(expr: pl.Expr) -> pl.Expr:
@@ -108,38 +164,70 @@ def proveedor_tipo(nits_entidades: pl.Series) -> pl.Expr:
     )
 
 
-def build_features(staging: pl.DataFrame, warmup_end: date, train_end: date) -> pl.DataFrame:
+def con_condiciones_originales(staging: pl.DataFrame, procesos: pl.LazyFrame) -> pl.DataFrame:
+    """Sustituye valor, duración y topes por los previos a la firma.
+
+    `valor_contrato` (el registrado hoy) se conserva solo para mostrarlo; ninguna feature lo usa.
+    """
+    smmlv = pl.col("anio_firma").replace_strict(SMMLV, default=None, return_dtype=pl.Float64)
+    valor = pl.col("valor_original")
+    return (
+        staging.lazy().select(COLUMNAS_STAGING)
+        .join(condiciones_originales(procesos), on="id_proceso", how="left")
+        .with_columns(
+            pl.when(valor > 0).then(valor).alias("valor_original"),
+            pl.when(pl.col("duracion_original_dias") > 0).then(pl.col("duracion_original_dias"))
+            .alias("duracion_pactada_dias"),
+        )
+        .with_columns(
+            (
+                ((pl.col("modalidad_grupo") == "minima_cuantia")
+                 & (valor / smmlv > MINIMA_CUANTIA_TOPE_MAX_SMMLV))
+                | (valor > VALOR_INVEROSIMIL_COP)
+            ).fill_null(False).alias("flag_valor_no_confiable"),
+            (pl.col("fecha_inicio")
+             + pl.duration(days=pl.col("duracion_pactada_dias").clip(upper_bound=36_500).ceil()))
+            .alias("fecha_fin_original"),
+        )
+        .drop("duracion_original_dias")
+        .collect()
+    )
+
+
+def build_features(
+    staging: pl.DataFrame, procesos: pl.LazyFrame, warmup_end: date, train_end: date
+) -> pl.DataFrame:
     nits_entidades = staging.select(nit9(pl.col("nit_entidad")).unique()).to_series()
-    df = staging.with_columns(
+    df = con_condiciones_originales(staging, procesos).with_columns(
         valid_provider(pl.col("documento_proveedor")).alias("proveedor_id"),
-        pl.when(~pl.col("flag_valor_no_confiable") & (pl.col("valor_contrato") > 0))
-        .then(pl.col("valor_contrato"))
+        pl.when(~pl.col("flag_valor_no_confiable") & (pl.col("valor_original") > 0))
+        .then(pl.col("valor_original"))
         .alias("valor_fiable"),
         proveedor_tipo(nits_entidades).alias("proveedor_tipo"),
     ).with_columns(
         pl.col("valor_fiable").log10().alias("log_valor"),
         # Otros contratos idénticos (entidad, proveedor, valor, día). Se conocen al cierre del
         # día de firma, así que no es información futura.
-        (pl.len().over("codigo_entidad", "proveedor_id", "valor_contrato", "fecha_firma") - 1)
+        (pl.len().over("codigo_entidad", "proveedor_id", "valor_original", "fecha_firma") - 1)
         .alias("n_gemelos"),
     ).with_columns(
-        pl.when(pl.col("proveedor_id").is_null()).then(0).otherwise(pl.col("n_gemelos"))
+        pl.when(pl.col("proveedor_id").is_null() | pl.col("valor_original").is_null()).then(0).otherwise(pl.col("n_gemelos"))
         .alias("n_gemelos")
     )
     lf = df.lazy()
 
-    entidad = prior_cumulative(
+    entidad = prior_window(
         lf, ["codigo_entidad"],
         {"n": pl.len(), "n_directa": pl.col("modalidad_no_competitiva").sum(),
          "valor": pl.col("valor_fiable").fill_null(0).sum()},
         prefix="ent_prev_",
     )
-    par = prior_cumulative(
+    par = prior_window(
         lf, ["codigo_entidad", "proveedor_id"],
         {"n": pl.len(), "valor": pl.col("valor_fiable").fill_null(0).sum()},
         prefix="par_prev_",
     )
-    proveedor = prior_cumulative(lf, ["proveedor_id"], {"n": pl.len()}, prefix="prov_prev_")
+    proveedor = prior_window(lf, ["proveedor_id"], {"n": pl.len()}, prefix="prov_prev_")
 
     by_group, by_modalidad = fit_peer_stats(df.filter(pl.col("fecha_firma") <= train_end))
 
@@ -197,8 +285,18 @@ def main() -> int:
     if not settings.staging_path.exists():
         logger.error("No existe %s. Ejecuta primero riesgo_contratos.clean", settings.staging_path)
         return 1
-    staging = pl.read_parquet(settings.staging_path)
-    features = build_features(staging, settings.warmup_end, settings.train_end)
+    archivos = sorted(settings.procesos_raw_dir.glob("anio=*/mes=*.parquet"))
+    if not archivos:
+        logger.error("Faltan los procesos. Ejecuta primero riesgo_contratos.ingest_procesos")
+        return 1
+    staging = pl.read_parquet(settings.staging_path, columns=list(COLUMNAS_STAGING))
+    procesos = pl.scan_parquet(archivos, hive_partitioning=False)
+    features = build_features(staging, procesos, settings.warmup_end, settings.train_end)
+    cobertura = float(features["valor_original"].is_not_null().mean())
+    logger.info("Contratos con condiciones originales: %.1f%%", cobertura * 100)
+    if cobertura < MIN_COBERTURA_PROCESOS:
+        logger.error("Cobertura de procesos insuficiente (mínimo %.0f%%)", MIN_COBERTURA_PROCESOS * 100)
+        return 1
     if features.height != staging.height:
         logger.error("Las uniones cambiaron el número de filas: %d -> %d", staging.height, features.height)
         return 1

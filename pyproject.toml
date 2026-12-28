@@ -34,6 +34,8 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# Temporales dentro del repo: no depende de permisos de %TEMP%\pytest-of-<usuario> (Windows).
+addopts = "--basetemp=.pytest_tmp"
 
 [tool.ruff]
 line-length = 100

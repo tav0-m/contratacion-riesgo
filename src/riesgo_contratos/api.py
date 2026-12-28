@@ -22,6 +22,7 @@ from typing import Annotated
 
 import polars as pl
 from fastapi import Depends, FastAPI, HTTPException, Query, Security
+from fastapi.responses import RedirectResponse
 from fastapi.security import APIKeyHeader
 from pydantic import BaseModel
 
@@ -117,6 +118,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     StoreDep = Annotated[Store, Depends(store)]
     auth = [Depends(autorizar)]
+
+    @app.get("/", include_in_schema=False)
+    def inicio() -> RedirectResponse:
+        return RedirectResponse("/docs")
 
     @app.get("/health", response_model=Estado)
     def health(s: StoreDep) -> Estado:

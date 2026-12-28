@@ -175,6 +175,8 @@ def test_api_endpoints(tmp_path):
     with TestClient(create_app(_serving(tmp_path))) as client:
         assert client.get("/health").json() == {
             "estado": "ok", "contratos": 3, "modelo_version": "abc12345"}
+        inicio = client.get("/", follow_redirects=False)
+        assert inicio.status_code == 307 and inicio.headers["location"] == "/docs"
 
         c1 = client.get("/contratos/C1").json()
         assert c1["nombre_proveedor"] == "[persona natural]"

@@ -32,6 +32,9 @@ dev = ["pytest>=8", "ruff>=0.5", "httpx>=0.27"]
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools.package-data]
+riesgo_contratos = ["nombres_frecuentes.txt"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 # Temporales dentro del repo: no depende de permisos de %TEMP%\pytest-of-<usuario> (Windows).

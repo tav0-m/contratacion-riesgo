@@ -336,7 +336,7 @@ python -m riesgo_contratos.eda                       # opcional: análisis explo
 python -m riesgo_contratos.pipeline --ingesta 2026-07 2026-07
 
 # API local
-uvicorn riesgo_contratos.api:app --port 8000         # docs en http://127.0.0.1:8000/docs
+uvicorn riesgo_contratos.api:app --port 8000         # abre http://127.0.0.1:8000
 
 # Docker (la tabla de consulta se monta en solo lectura)
 docker build -t riesgo-contratos-api .
@@ -362,7 +362,7 @@ src/riesgo_contratos/
   features.py          señales de riesgo point-in-time
   rules.py             baseline de reglas explicables
   evaluation.py        evaluación temporal contra etiquetas débiles y baselines ingenuos
-  privacy.py           seudonimización HMAC de personas naturales en salidas publicables
+  privacy.py           oculta personas naturales, declaradas o posibles, en salidas publicables
   model.py             LightGBM + Isolation Forest, SHAP, criterio de adopción, MLflow
   artifacts.py         guardado y carga coherente de modelo, categorías y tasas
   score.py             scoring por lotes -> tabla de consulta seudonimizada
@@ -370,6 +370,6 @@ src/riesgo_contratos/
   monitoring.py        drift (PSI) con referencia estacional y runbook
   api.py               API FastAPI de solo lectura
   pipeline.py          orquestación con corte ante fallos
-tests/                 64 tests con datos sintéticos (sin red ni secretos)
+tests/                 72 tests con datos sintéticos (sin red ni secretos)
 reports/               salidas versionadas (calidad, EDA, evaluación, modelo, entidades, monitoreo)
 ```

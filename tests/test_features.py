@@ -253,6 +253,33 @@ def test_seudonimiza_solo_personas_naturales_y_exige_sal():
         seudonimizar_proveedores(df, None)
 
 
+def test_oculta_personas_no_declaradas_como_tales():
+    casos = [
+        # (documento, nombre, nombre esperado, ¿documento visible?)
+        ("1065599144", "JOSE GREGORIO MARTINEZ", "[identidad reservada]", False),  # cédula como NIT
+        ("53139898", "PAPELERIA MODERNA", "[identidad reservada]", False),  # comercio de persona
+        ("900158981", "LUIS GARCÍA GARCIA", "[identidad reservada]", False),  # NIT con forma empresa
+        ("No Definido", "DIEGO MEDINA", "[identidad reservada]", False),
+        ("901551802", "ACME DE COLOMBIA", "ACME DE COLOMBIA", True),
+        ("9015518021", "GARCIA LOPEZ S.A.S", "GARCIA LOPEZ S.A.S", True),
+        ("72168047", "CONSORCIO DEG", "CONSORCIO DEG", False),  # cédula del representante
+        ("No Definido", "UNIÓN TEMPORAL SALUD", "UNIÓN TEMPORAL SALUD", False),
+    ]
+    df = pl.DataFrame({
+        "documento_proveedor": [c[0] for c in casos],
+        "nombre_proveedor": [c[1] for c in casos],
+        "proveedor_persona_natural": [False] * len(casos),
+    })
+    out = seudonimizar_proveedores(df, "sal")
+    assert out["nombre_proveedor"].to_list() == [c[2] for c in casos]
+    for original, final, caso in zip(
+        df["documento_proveedor"], out["documento_proveedor"], casos, strict=True
+    ):
+        assert (final == original) is caso[3]
+    # "No Definido" no se convierte en un seudónimo compartido por proveedores distintos.
+    assert out["documento_proveedor"][3] is None and out["documento_proveedor"][7] is None
+
+
 def test_tramo_duracion_y_estrato():
     df = pl.DataFrame(
         {

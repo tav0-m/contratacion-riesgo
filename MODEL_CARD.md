@@ -85,8 +85,16 @@ Clasificación (`lgbm_prob`): ROC-AUC de 0,83 (valid), 0,89 (test) y 0,75 (holdo
 
 - El 85% de los contratos son con **personas naturales**. En toda salida publicable (API,
   reportes) su documento se reemplaza por un seudónimo HMAC-SHA256 con sal secreta y su nombre se
-  oculta. Las entidades públicas y las personas jurídicas se muestran, porque su contratación con
-  el Estado es información pública.
+  oculta. Las empresas y entidades públicas se muestran, porque su contratación con el Estado es
+  información pública.
+- **Personas no declaradas como tales:** SECOP II registra a muchas con tipo de documento "NIT",
+  "Otro" o "No Definido". Si el documento no tiene forma de NIT de empresa, o el nombre parece de
+  persona, se muestra "[identidad reservada]" (13.161 contratos). **Límite:** la regla es
+  heurística; puede ocultar algún comercio y dejar pasar casos aislados de personas con un NIT de
+  aspecto empresarial y apellidos poco frecuentes. Conviene habilitar un canal de corrección antes
+  de publicar la API.
+- **Es seudonimización, no anonimización:** el `id_contrato` permite consultar el contrato
+  original en SECOP II, que es público.
 - **Riesgo de sesgo territorial:** el modelo usa el departamento, y podría sobre-priorizar
   regiones con prácticas administrativas distintas. **Mitigación:** tope por entidad, razones
   visibles y revisión humana obligatoria.

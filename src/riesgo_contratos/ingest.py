@@ -9,8 +9,13 @@ Los registros sin fecha de firma (~426 mil al 28-sep-2026) quedan fuera a propó
 contra la API, todos están en estado Borrador, Cancelado, "enviado Proveedor", "En aprobación" o
 "Aprobado" (2 casos), es decir, contratos que nunca se firmaron ni ejecutaron.
 
+Meses abiertos: el mes en curso (hora de Bogotá) no se descarga por defecto. Quedaría incompleto
+y, como los meses existentes se omiten, nunca se completaría. Además SECOP registra contratos con
+retraso, por eso la actualización automática re-descarga una ventana de meses cerrados recientes.
+
 Uso:
     python -m riesgo_contratos.ingest --desde 2025-01 --hasta 2025-03
+    python -m riesgo_contratos.ingest --actualizar            # meses faltantes + refresco de 3
 """
 
 from __future__ import annotations
@@ -22,6 +27,7 @@ from collections.abc import Iterator
 from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any, Protocol
+from zoneinfo import ZoneInfo
 
 import polars as pl
 import requests
@@ -32,6 +38,10 @@ from .config import Settings
 from .storage import write_atomic
 
 logger = logging.getLogger(__name__)
+
+ZONA_COLOMBIA = ZoneInfo("America/Bogota")
+# Meses cerrados que se re-descargan en cada actualización (registro tardío en SECOP).
+MESES_REFRESCO = 3
 
 # Subconjunto explícito de columnas. Se excluyen a propósito datos sensibles que no aportan
 # al problema: cuentas bancarias, documentos de supervisores/ordenadores y del representante legal.
@@ -109,6 +119,42 @@ def parse_month(value: str) -> date:
 
 def next_month(d: date) -> date:
     return date(d.year + d.month // 12, d.month % 12 + 1, 1)
+
+
+def restar_meses(d: date, n: int) -> date:
+    total = d.year * 12 + (d.month - 1) - n
+    return date(total // 12, total % 12 + 1, 1)
+
+
+def mes_actual(ahora: datetime | None = None) -> date:
+    """Primer día del mes en curso según la hora de Colombia."""
+    ahora = ahora or datetime.now(ZONA_COLOMBIA)
+    return ahora.astimezone(ZONA_COLOMBIA).date().replace(day=1)
+
+
+def meses_existentes(raw_dir: Path) -> list[date]:
+    meses = []
+    for path in raw_dir.glob("anio=*/mes=*.parquet"):
+        anio = int(path.parent.name.split("=")[1])
+        mes = int(path.stem.split("=")[1])
+        meses.append(date(anio, mes, 1))
+    return sorted(meses)
+
+
+def ventana_actualizacion(
+    existentes: list[date], actual: date, refresco: int = MESES_REFRESCO
+) -> tuple[date, date]:
+    """(desde, hasta): meses faltantes desde la última partición + los últimos `refresco` cerrados.
+
+    Exige una carga inicial previa: sin particiones no se sabe desde dónde empezar.
+    """
+    if not existentes:
+        raise ValueError("No hay particiones: haz primero la carga inicial con --desde/--hasta")
+    if refresco < 1:
+        raise ValueError("refresco debe ser >= 1")
+    hasta = restar_meses(actual, 1)
+    desde = min(next_month(max(existentes)), restar_meses(hasta, refresco - 1))
+    return desde, hasta
 
 
 def month_range(start: date, end: date) -> Iterator[tuple[date, date]]:
@@ -204,18 +250,38 @@ def ingest(settings: Settings, start: date, end: date, *, force: bool = False) -
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Ingesta SECOP II -> Parquet crudo")
-    parser.add_argument("--desde", type=parse_month, required=True, help="YYYY-MM")
-    parser.add_argument("--hasta", type=parse_month, required=True, help="YYYY-MM")
+    parser.add_argument("--desde", type=parse_month, help="YYYY-MM")
+    parser.add_argument("--hasta", type=parse_month, help="YYYY-MM")
+    parser.add_argument("--actualizar", action="store_true",
+                        help=f"Meses faltantes + re-descarga de los últimos {MESES_REFRESCO} cerrados")
     parser.add_argument("--force", action="store_true", help="Re-descargar meses existentes")
+    parser.add_argument("--permitir-mes-abierto", action="store_true",
+                        help="Permite descargar el mes en curso (quedará incompleto)")
     parser.add_argument("-v", "--verbose", action="store_true")
     args = parser.parse_args(argv)
+    if args.actualizar == bool(args.desde or args.hasta) or (
+        not args.actualizar and not (args.desde and args.hasta)
+    ):
+        parser.error("usa --actualizar, o bien --desde y --hasta")
 
     logging.basicConfig(
         level=logging.DEBUG if args.verbose else logging.INFO,
         format="%(asctime)s %(levelname)s %(name)s: %(message)s",
     )
+    settings = Settings()
+    actual = mes_actual()
     try:
-        mismatches = ingest(Settings(), args.desde, args.hasta, force=args.force)
+        if args.actualizar:
+            desde, hasta = ventana_actualizacion(meses_existentes(settings.raw_dir), actual)
+            force = True  # la ventana de refresco se re-descarga siempre
+            logger.info("Actualización: %s a %s", f"{desde:%Y-%m}", f"{hasta:%Y-%m}")
+        else:
+            desde, hasta, force = args.desde, args.hasta, args.force
+            if hasta >= actual and not args.permitir_mes_abierto:
+                logger.error("'hasta' (%s) incluye el mes en curso; quedaría incompleto. "
+                             "Usa --permitir-mes-abierto si es intencional.", f"{hasta:%Y-%m}")
+                return 1
+        mismatches = ingest(settings, desde, hasta, force=force)
     except (requests.RequestException, ValueError) as exc:
         logger.error("Ingesta fallida: %s", exc)
         return 1

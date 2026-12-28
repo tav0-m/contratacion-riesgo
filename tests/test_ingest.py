@@ -7,10 +7,13 @@ from riesgo_contratos.config import Settings
 from riesgo_contratos.ingest import (
     COLUMNS,
     fetch_month,
+    mes_actual,
+    meses_existentes,
     month_range,
     normalize_row,
     partition_path,
     to_frame,
+    ventana_actualizacion,
     write_atomic,
 )
 
@@ -89,3 +92,47 @@ def test_to_frame_vacio_mantiene_esquema():
     df = to_frame([], datetime.now(UTC))
     assert df.height == 0
     assert set(COLUMNS) <= set(df.columns)
+
+
+# --- Actualización automática ------------------------------------------------------------------
+
+
+def test_mes_actual_usa_hora_de_colombia():
+    # 1-nov 03:00 UTC sigue siendo 31-oct en Bogotá (UTC-5).
+    assert mes_actual(datetime(2026, 11, 1, 3, 0, tzinfo=UTC)) == date(2026, 10, 1)
+
+
+def test_ventana_rellena_huecos_y_excluye_mes_abierto():
+    existentes = [date(2026, 5, 1), date(2026, 6, 1)]
+    desde, hasta = ventana_actualizacion(existentes, actual=date(2026, 10, 1), refresco=3)
+    assert (desde, hasta) == (date(2026, 7, 1), date(2026, 9, 1))
+
+
+def test_ventana_al_dia_refresca_ultimos_meses_cerrados():
+    existentes = [date(2026, m, 1) for m in range(1, 10)]
+    desde, hasta = ventana_actualizacion(existentes, actual=date(2026, 10, 1), refresco=3)
+    assert (desde, hasta) == (date(2026, 7, 1), date(2026, 9, 1))
+
+
+def test_ventana_cruza_anio():
+    existentes = [date(2026, 12, 1)]
+    desde, hasta = ventana_actualizacion(existentes, actual=date(2027, 1, 1), refresco=3)
+    assert (desde, hasta) == (date(2026, 10, 1), date(2026, 12, 1))
+
+
+def test_ventana_sin_carga_inicial_falla():
+    with pytest.raises(ValueError):
+        ventana_actualizacion([], actual=date(2026, 10, 1))
+
+
+def test_meses_existentes_lee_particiones(tmp_path: Path):
+    for anio, mes in [(2026, 6), (2025, 12)]:
+        write_atomic(to_frame([], datetime.now(UTC)), partition_path(tmp_path, date(anio, mes, 1)))
+    assert meses_existentes(tmp_path) == [date(2025, 12, 1), date(2026, 6, 1)]
+
+
+def test_main_rechaza_mes_en_curso():
+    from riesgo_contratos.ingest import main
+
+    actual = mes_actual()
+    assert main(["--desde", f"{actual:%Y-%m}", "--hasta", f"{actual:%Y-%m}"]) == 1

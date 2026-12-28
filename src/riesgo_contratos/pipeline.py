@@ -6,6 +6,7 @@ entidades -> monitoring. Un check de calidad con severidad "error" detiene todo 
 Uso:
     python -m riesgo_contratos.pipeline                      # sin ingesta ni reentrenamiento
     python -m riesgo_contratos.pipeline --ingesta 2026-07 2026-08 --reentrenar
+    python -m riesgo_contratos.pipeline --actualizar          # job mensual programado
 """
 
 from __future__ import annotations
@@ -34,14 +35,21 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Pipeline de riesgo en contratación pública")
     parser.add_argument("--ingesta", nargs=2, metavar=("DESDE", "HASTA"),
                         help="Descargar meses YYYY-MM antes de procesar")
+    parser.add_argument("--actualizar", action="store_true",
+                        help="Ingesta automática: meses faltantes + refresco de meses recientes")
     parser.add_argument("--reentrenar", action="store_true",
                         help="Reentrenar y re-evaluar el modelo (criterio de adopción incluido)")
     args = parser.parse_args(argv)
+    if args.ingesta and args.actualizar:
+        parser.error("--ingesta y --actualizar son excluyentes")
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
     plan: list[tuple[str, list[str] | None]] = []
     if args.ingesta:
         plan.append(("ingest", ["--desde", args.ingesta[0], "--hasta", args.ingesta[1]]))
+    elif args.actualizar:
+        plan.append(("ingest", ["--actualizar"]))
+    if args.ingesta or args.actualizar:
         plan.append(("ingest_sanciones", None))
     plan += [(p, None) for p in PASOS_BASE]
     if args.reentrenar:

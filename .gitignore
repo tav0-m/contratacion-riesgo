@@ -11,3 +11,4 @@ mlruns/
 mlflow.db
 mlartifacts/
 models/
+logs/

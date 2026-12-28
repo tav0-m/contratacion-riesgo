@@ -3,7 +3,7 @@
     "name": "filas_minimas",
     "severity": "error",
     "passed": true,
-    "observed": 3436849.0,
+    "observed": 3871184.0,
     "threshold": 1.0,
     "description": "Debe haber al menos una fila (umbral mínimo)"
   },
@@ -43,7 +43,7 @@
     "name": "valor_no_positivo_pct",
     "severity": "warn",
     "passed": true,
-    "observed": 0.0064608599330375,
+    "observed": 0.006303239525685165,
     "threshold": 0.01,
     "description": "Contratos con valor nulo o <= 0"
   },
@@ -51,7 +51,7 @@
     "name": "fin_antes_inicio_pct",
     "severity": "warn",
     "passed": true,
-    "observed": 0.00021560446792978104,
+    "observed": 0.00019141430632075356,
     "threshold": 0.01,
     "description": "Fecha de fin anterior a la de inicio"
   },
@@ -59,7 +59,7 @@
     "name": "duracion_no_parseable_pct",
     "severity": "warn",
     "passed": true,
-    "observed": 0.0001320977441836985,
+    "observed": 0.00011908501378389661,
     "threshold": 0.01,
     "description": "Duración con unidad desconocida (posible cambio en la fuente)"
   },
@@ -75,7 +75,7 @@
     "name": "valor_no_confiable_pct",
     "severity": "warn",
     "passed": true,
-    "observed": 0.0007544701556571149,
+    "observed": 0.0006984943107845042,
     "threshold": 0.03,
     "description": "Mínima cuantía sobre tope legal o valor > 10 billones COP"
   },
@@ -83,7 +83,7 @@
     "name": "sin_fecha_inicio_pct",
     "severity": "warn",
     "passed": true,
-    "observed": 0.007721025858278906,
+    "observed": 0.00848009291214264,
     "threshold": 0.02,
     "description": "Contratos sin fecha de inicio"
   }

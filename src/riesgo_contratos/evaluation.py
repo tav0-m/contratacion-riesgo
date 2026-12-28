@@ -185,6 +185,7 @@ def main() -> int:
         scored.filter(
             pl.col("fecha_firma").is_between(settings.train_end, settings.test_end, closed="right")
             & pl.col("historia_suficiente")
+            & pl.col("duracion_pactada_dias").is_not_null()
         ),
         pl.read_parquet(settings.sanciones_raw_path),
     )

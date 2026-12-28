@@ -158,7 +158,8 @@ def particionar(df: pl.DataFrame, s: Settings, sanciones: pl.DataFrame) -> Parti
     Las tasas por estrato del lift estratificado deben calcularse dentro del periodo evaluado:
     la tasa de prórroga deriva entre años y mezclarlos sesgaría la comparación.
     """
-    base = df.filter(pl.col("historia_suficiente"))
+    # Sin duración original la etiqueta no se puede calcular; contarla como negativa sesgaría.
+    base = df.filter(pl.col("historia_suficiente") & pl.col("duracion_pactada_dias").is_not_null())
     f = pl.col("fecha_firma")
     return Particiones(
         train=etiquetas(base.filter(f.is_between(s.warmup_end, s.train_end, closed="right")), sanciones),
